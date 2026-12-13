@@ -3,8 +3,7 @@ import { cn } from "@/lib/helpers";
 import { FooterConsent } from "./FooterConsent";
 import { FooterSocialIcons } from "./FooterSocialIcons";
 
-const contactEmail =
-  process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? "hello@vansun.studio";
+const contactEmail = "info@vansunstudio.com";
 
 const studioAddress =
   "1007 Granville St, Vancouver, BC V6Z 1M1";
