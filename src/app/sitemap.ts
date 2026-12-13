@@ -1,52 +1,99 @@
 import type { MetadataRoute } from "next";
+import { SHOP_CATEGORIES } from "@/data/shop-catalog";
 import { fetchBlogSummaries } from "@/lib/blog-api";
 import { blogPostHref } from "@/lib/blog-routes";
+import { fetchShopProducts } from "@/lib/shop-api";
+import { shopCategoryHref, shopProductHref } from "@/lib/shop-format";
+import { siteOrigin } from "@/lib/site-url";
 
-function publicSiteOrigin(): string {
-  return (
-    process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://vansunstudio.com"
-  ).replace(/\/$/, "");
-}
+type ChangeFrequency = NonNullable<MetadataRoute.Sitemap[number]["changeFrequency"]>;
 
-/** Indexable marketing routes (exclude paths blocked in robots.txt). */
-const STATIC_PATHS: Array<{
-  path: string;
-  changeFrequency: MetadataRoute.Sitemap[0]["changeFrequency"];
-  priority: number;
-}> = [
+/**
+ * Indexable routes only. Excluded on purpose (noindex / robots disallow):
+ * `/shop/cart`, `/shop/checkout*`, `/consent-form/*`, `/staff/*`.
+ */
+const STATIC_PATHS: Array<{ path: string; changeFrequency: ChangeFrequency; priority: number }> = [
   { path: "", changeFrequency: "weekly", priority: 1 },
-  { path: "/about", changeFrequency: "monthly", priority: 0.9 },
-  { path: "/services", changeFrequency: "monthly", priority: 0.9 },
-  { path: "/terms", changeFrequency: "yearly", priority: 0.4 },
-  { path: "/blogs", changeFrequency: "weekly", priority: 0.85 },
-  { path: "/gallery", changeFrequency: "monthly", priority: 0.85 },
-  { path: "/gallery/tattoo", changeFrequency: "monthly", priority: 0.8 },
-  { path: "/gallery/piercing", changeFrequency: "monthly", priority: 0.8 },
-  { path: "/gallery/jewelry", changeFrequency: "monthly", priority: 0.8 },
-  { path: "/book/tattoo", changeFrequency: "monthly", priority: 0.85 },
-  { path: "/book/piercing", changeFrequency: "monthly", priority: 0.85 },
-  { path: "/piercing/price-list", changeFrequency: "monthly", priority: 0.75 },
+  { path: "/shop", changeFrequency: "daily", priority: 0.95 },
+  { path: "/book/piercing", changeFrequency: "monthly", priority: 0.9 },
+  { path: "/book/tattoo", changeFrequency: "monthly", priority: 0.9 },
+  { path: "/about", changeFrequency: "monthly", priority: 0.8 },
+  { path: "/services", changeFrequency: "monthly", priority: 0.8 },
+  { path: "/piercing/price-list", changeFrequency: "monthly", priority: 0.8 },
+  { path: "/blogs", changeFrequency: "weekly", priority: 0.8 },
+  { path: "/gallery", changeFrequency: "weekly", priority: 0.75 },
+  { path: "/gallery/tattoo", changeFrequency: "weekly", priority: 0.7 },
+  { path: "/gallery/piercing", changeFrequency: "weekly", priority: 0.7 },
+  { path: "/gallery/jewelry", changeFrequency: "weekly", priority: 0.7 },
+  { path: "/terms", changeFrequency: "yearly", priority: 0.3 },
 ];
 
+function safeDate(value: string | undefined): Date | undefined {
+  if (!value) return undefined;
+  const d = new Date(value);
+  return Number.isNaN(d.getTime()) ? undefined : d;
+}
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const origin = publicSiteOrigin();
-  const summaries = await fetchBlogSummaries();
+  const origin = siteOrigin();
+  // a failing CMS must never break the sitemap
+  const [summaries, products] = await Promise.all([
+    fetchBlogSummaries().catch(() => []),
+    fetchShopProducts().catch(() => []),
+  ]);
 
-  const staticEntries: MetadataRoute.Sitemap = STATIC_PATHS.map(
-    ({ path, changeFrequency, priority }) => ({
-      url: `${origin}${path}`,
-      lastModified: new Date(),
-      changeFrequency,
-      priority,
-    })
-  );
+  const latestProduct = products
+    .map((p) => safeDate(p.updatedAt))
+    .filter((d): d is Date => Boolean(d))
+    .sort((a, b) => b.getTime() - a.getTime())[0];
 
-  const blogEntries: MetadataRoute.Sitemap = summaries.map((s) => ({
-    url: `${origin}${blogPostHref(s.slug)}`,
-    lastModified: new Date(s.publishedAt),
-    changeFrequency: "weekly" as const,
-    priority: 0.65,
+  const staticEntries: MetadataRoute.Sitemap = STATIC_PATHS.map(({ path, changeFrequency, priority }) => ({
+    url: `${origin}${path}`,
+    ...(path === "/shop" && latestProduct ? { lastModified: latestProduct } : {}),
+    changeFrequency,
+    priority,
   }));
 
-  return [...staticEntries, ...blogEntries];
+  const categoryEntries: MetadataRoute.Sitemap = SHOP_CATEGORIES.filter((c) =>
+    products.some((p) => p.category === c.slug)
+  ).map((c) => {
+    const last = products
+      .filter((p) => p.category === c.slug)
+      .map((p) => safeDate(p.updatedAt))
+      .filter((d): d is Date => Boolean(d))
+      .sort((a, b) => b.getTime() - a.getTime())[0];
+    return {
+      url: `${origin}${shopCategoryHref(c.slug)}`,
+      ...(last ? { lastModified: last } : {}),
+      changeFrequency: "weekly" as const,
+      priority: 0.8,
+    };
+  });
+
+  const productEntries: MetadataRoute.Sitemap = products.map((p) => {
+    const last = safeDate(p.updatedAt);
+    const img = p.images[0];
+    return {
+      url: `${origin}${shopProductHref(p.slug)}`,
+      ...(last ? { lastModified: last } : {}),
+      changeFrequency: "weekly" as const,
+      priority: p.inStock ? 0.75 : 0.5,
+      ...(img?.cmsUrl ? { images: [img.cmsUrl] } : {}),
+    };
+  });
+
+  const seenBlog = new Set<string>();
+  const blogEntries: MetadataRoute.Sitemap = summaries
+    .filter((s) => s.slug && !seenBlog.has(s.slug) && seenBlog.add(s.slug))
+    .map((s) => {
+      const last = safeDate(s.publishedAt);
+      return {
+        url: `${origin}${blogPostHref(s.slug)}`,
+        ...(last ? { lastModified: last } : {}),
+        changeFrequency: "monthly" as const,
+        priority: 0.6,
+      };
+    });
+
+  return [...staticEntries, ...categoryEntries, ...productEntries, ...blogEntries];
 }

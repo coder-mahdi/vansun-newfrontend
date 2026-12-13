@@ -1,0 +1,61 @@
+/**
+ * Online jewelry shop data loader.
+ *
+ * - mock (no `SHOP_API_URL`, local dev only): returns `MOCK_SHOP_PRODUCTS` from `src/data/shop-catalog.ts`.
+ *   A production build without `SHOP_API_URL` returns an empty list.
+ * - live: `GET {SHOP_API_URL}/products` from the `vansun-shop` WordPress plugin
+ *   (`{ items: ShopProduct[] }`, same shape as `src/types/shop.ts`).
+ *   Live errors return an empty list (never mock products — they could not be bought).
+ */
+import { MOCK_SHOP_PRODUCTS, SHOP_CATEGORIES } from "@/data/shop-catalog";
+import { isShopBackendLive, isShopMockMode, shopBackendFetch } from "@/lib/shop-backend";
+import type { ShopCategorySlug, ShopProduct } from "@/types/shop";
+
+function isProduct(v: unknown): v is ShopProduct {
+  if (!v || typeof v !== "object") return false;
+  const o = v as Record<string, unknown>;
+  return (
+    typeof o.slug === "string" &&
+    typeof o.name === "string" &&
+    typeof o.price === "number" &&
+    typeof o.category === "string" &&
+    Array.isArray(o.metals) &&
+    Array.isArray(o.gems)
+  );
+}
+
+export async function fetchShopProducts(): Promise<ShopProduct[]> {
+  if (!isShopBackendLive()) return isShopMockMode() ? MOCK_SHOP_PRODUCTS : [];
+  try {
+    const { status, data } = await shopBackendFetch("/products", { revalidate: 60 });
+    if (status !== 200) throw new Error(`shop products failed: ${status}`);
+    const items = (data as { items?: unknown })?.items;
+    return Array.isArray(items) ? items.filter(isProduct) : [];
+  } catch (e) {
+    console.error("[shop] products:", e);
+    return [];
+  }
+}
+
+export async function fetchShopProduct(slug: string): Promise<ShopProduct | null> {
+  const all = await fetchShopProducts();
+  return all.find((p) => p.slug === slug) ?? null;
+}
+
+export function getShopCategory(slug: string) {
+  return SHOP_CATEGORIES.find((c) => c.slug === slug) ?? null;
+}
+
+export function isShopCategorySlug(slug: string): slug is ShopCategorySlug {
+  return SHOP_CATEGORIES.some((c) => c.slug === slug);
+}
+
+export function relatedProducts(
+  all: ShopProduct[],
+  product: ShopProduct,
+  limit = 4
+): ShopProduct[] {
+  const same = all.filter((p) => p.slug !== product.slug && p.category === product.category);
+  const rest = all.filter((p) => p.slug !== product.slug && p.category !== product.category);
+  return [...same, ...rest].slice(0, limit);
+}

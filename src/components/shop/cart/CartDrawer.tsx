@@ -1,0 +1,108 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect } from "react";
+import { cn } from "@/lib/helpers";
+import { formatCad, SHOP_FREE_SHIPPING_CAD } from "@/lib/shop-format";
+import { cartActions, useCart } from "./cart-store";
+import { CartLines } from "./CartLines";
+
+export function FreeShippingMeter({ subtotal }: { subtotal: number }) {
+  const pct = Math.min(100, (subtotal / SHOP_FREE_SHIPPING_CAD) * 100);
+  const left = SHOP_FREE_SHIPPING_CAD - subtotal;
+  return (
+    <div className="ship-meter">
+      <p className="ship-meter__text">
+        {left > 0 ? (
+          <>
+            You&apos;re <strong>{formatCad(left)}</strong> away from free shipping
+          </>
+        ) : (
+          <>✦ Free shipping unlocked</>
+        )}
+      </p>
+      <div className="ship-meter__track">
+        <span className="ship-meter__bar" style={{ width: `${pct}%` }} />
+      </div>
+    </div>
+  );
+}
+
+export function CartDrawer() {
+  const { lines, drawerOpen, subtotal, count } = useCart();
+  const pathname = usePathname();
+
+  useEffect(() => {
+    cartActions.closeDrawer();
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!drawerOpen) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && cartActions.closeDrawer();
+    document.addEventListener("keydown", onKey);
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = "";
+    };
+  }, [drawerOpen]);
+
+  return (
+    <div className={cn("cart-drawer", drawerOpen && "cart-drawer--open")} aria-hidden={!drawerOpen}>
+      <button
+        type="button"
+        className="cart-drawer__scrim"
+        aria-label="Close cart"
+        tabIndex={drawerOpen ? 0 : -1}
+        onClick={cartActions.closeDrawer}
+      />
+      <aside className="cart-drawer__panel" role="dialog" aria-modal="true" aria-label="Your bag">
+        <header className="cart-drawer__head">
+          <h2>
+            Your bag <span className="cart-drawer__count">{count}</span>
+          </h2>
+          <button
+            type="button"
+            className="cart-drawer__close"
+            onClick={cartActions.closeDrawer}
+            aria-label="Close"
+            tabIndex={drawerOpen ? 0 : -1}
+          >
+            ✕
+          </button>
+        </header>
+
+        {lines.length === 0 ? (
+          <div className="cart-drawer__empty">
+            <div className="cart-drawer__empty-ring" aria-hidden />
+            <p>Your bag is empty.</p>
+            <Link href="/shop" className="shop-btn shop-btn--ghost" onClick={cartActions.closeDrawer}>
+              Browse jewelry
+            </Link>
+          </div>
+        ) : (
+          <>
+            <FreeShippingMeter subtotal={subtotal} />
+            <div className="cart-drawer__scroll">
+              {drawerOpen && <CartLines lines={lines} compact onNavigate={cartActions.closeDrawer} />}
+            </div>
+            <footer className="cart-drawer__foot">
+              <div className="cart-drawer__total">
+                <span>Subtotal</span>
+                <strong>{formatCad(subtotal)}</strong>
+              </div>
+              <p className="cart-drawer__note">Taxes and shipping calculated at checkout.</p>
+              <Link href="/shop/checkout" className="shop-btn shop-btn--primary shop-btn--block">
+                Checkout
+              </Link>
+              <Link href="/shop/cart" className="shop-btn shop-btn--ghost shop-btn--block">
+                View bag
+              </Link>
+            </footer>
+          </>
+        )}
+      </aside>
+    </div>
+  );
+}

@@ -1,19 +1,15 @@
 import type { MetadataRoute } from "next";
-
-function publicSiteOrigin(): string {
-  return (
-    process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://vansunstudio.com"
-  ).replace(/\/$/, "");
-}
+import { siteOrigin } from "@/lib/site-url";
 
 export default function robots(): MetadataRoute.Robots {
-  const origin = publicSiteOrigin();
+  const origin = siteOrigin();
   return {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: ["/staff/", "/consent-form/"],
+      disallow: ["/staff/", "/consent-form/", "/api/", "/shop/cart", "/shop/checkout"],
     },
     sitemap: `${origin}/sitemap.xml`,
+    host: origin,
   };
 }

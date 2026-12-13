@@ -1,6 +1,7 @@
 import type { NavItem } from "@/types/common";
 
 export const headerNav: NavItem[] = [
+  { label: "Shop", href: "/shop" },
   { label: "About", href: "/about" },
   { label: "Blog", href: "/blogs" },
   { label: "Services", href: "/#services" },

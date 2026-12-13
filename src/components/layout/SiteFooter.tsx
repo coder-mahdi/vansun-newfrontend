@@ -17,6 +17,9 @@ export function SiteFooter({ className }: { className?: string }) {
         <div className="site-footer__middle">
           <div className="site-footer__col site-footer__col--left">
             <nav className="site-footer__nav" aria-label="Footer links">
+              <Link className="site-footer__text-link" href="/shop">
+                Shop Jewelry
+              </Link>
               <Link className="site-footer__text-link" href="/blogs">
                 Blogs
               </Link>
