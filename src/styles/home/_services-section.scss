@@ -145,6 +145,8 @@
     }
 
     p {
+      /* Explicit color: inheriting --foreground turns near-white in dark mode */
+      color: var(--brown-color);
       flex: 0 1 auto;
       margin-top: 0;
       text-align: center;
