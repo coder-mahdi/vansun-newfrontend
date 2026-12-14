@@ -28,7 +28,8 @@ const GEM: Record<Exclude<GemColor, "none">, { color: string; iridescence: numbe
 };
 
 export function createMetalMaterial(metal: MetalFinish) {
-  const spec = METAL[metal];
+  // values added later in WP (Products → Attributes) have no 3D look yet: fall back instead of crashing
+  const spec = METAL[metal] ?? METAL.titanium;
   return new THREE.MeshPhysicalMaterial({
     color: spec.color,
     metalness: 1,
@@ -40,7 +41,7 @@ export function createMetalMaterial(metal: MetalFinish) {
 }
 
 export function createGemMaterial(gem: GemColor) {
-  const spec = gem === "none" ? GEM.clear : GEM[gem];
+  const spec = gem === "none" ? GEM.clear : (GEM[gem] ?? GEM.clear);
   return new THREE.MeshPhysicalMaterial({
     color: spec.color,
     // low transmission: fully transparent stones vanish on light/transparent backgrounds

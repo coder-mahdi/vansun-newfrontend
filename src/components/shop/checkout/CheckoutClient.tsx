@@ -4,9 +4,11 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { useGoogleReCaptcha } from "react-google-recaptcha-v3";
 import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 import { cn } from "@/lib/helpers";
+import { RECAPTCHA_SITE_KEY } from "@/lib/recaptcha";
 import { cartTotals, formatCad } from "@/lib/shop-format";
 import type { CartLine, ShopQuote } from "@/types/shop";
 import { cartActions, useCart } from "../cart/cart-store";
@@ -102,6 +104,7 @@ const PROVINCES = ["BC", "AB", "SK", "MB", "ON", "QC", "NB", "NS", "PE", "NL", "
 export function CheckoutClient() {
   const { lines, subtotal } = useCart();
   const router = useRouter();
+  const { executeRecaptcha } = useGoogleReCaptcha();
   const [step, setStep] = useState(0);
   const [dir, setDir] = useState<1 | -1>(1);
   const [placing, setPlacing] = useState(false);
@@ -152,6 +155,24 @@ export function CheckoutClient() {
     setPlacing(true);
     setSubmitError(null);
     try {
+      // reCAPTCHA v3: fresh token per attempt (tokens are single-use, valid ~2 min); verified by WordPress
+      let recaptchaToken: string | null = null;
+      if (RECAPTCHA_SITE_KEY) {
+        if (!executeRecaptcha) {
+          setSubmitError("The security check is still loading. Please try again in a moment.");
+          return;
+        }
+        try {
+          recaptchaToken = await executeRecaptcha("shop_checkout");
+        } catch {
+          recaptchaToken = null;
+        }
+        if (!recaptchaToken) {
+          setSubmitError("Could not verify reCAPTCHA. Please refresh the page and try again.");
+          return;
+        }
+      }
+
       const res = await fetch("/api/shop/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -174,6 +195,7 @@ export function CheckoutClient() {
           notes: values.notes,
           payment: values.payment,
           lines: wireLines(lines),
+          recaptchaToken,
         }),
       });
       const data = await res.json().catch(() => ({}));

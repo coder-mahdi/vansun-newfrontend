@@ -16,7 +16,7 @@ const SWATCH: Record<MetalFinish, string> = {
 };
 
 export function metalSwatch(id: MetalFinish) {
-  return SWATCH[id];
+  return SWATCH[id] ?? SWATCH.titanium;
 }
 
 export function ProductCard({ product, priority }: { product: ShopProduct; priority?: boolean }) {
@@ -110,7 +110,7 @@ export function ProductCard({ product, priority }: { product: ShopProduct; prior
                   <button
                     type="button"
                     className={cn("swatch", mm.id === metal && "swatch--active")}
-                    style={{ background: SWATCH[mm.id] }}
+                    style={{ background: metalSwatch(mm.id) }}
                     aria-label={mm.label}
                     aria-pressed={mm.id === metal}
                     onClick={() => setMetal(mm.id)}

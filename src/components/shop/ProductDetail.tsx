@@ -223,7 +223,7 @@ export function ProductDetail({ product }: { product: ShopProduct }) {
                   key={g.id}
                   type="button"
                   className={cn("swatch swatch--lg swatch--gem", gem === g.id && "swatch--active")}
-                  style={{ background: GEM_SWATCH[g.id] }}
+                  style={{ background: GEM_SWATCH[g.id] ?? GEM_SWATCH.clear }}
                   onClick={() => setGem(g.id)}
                   aria-pressed={gem === g.id}
                   aria-label={g.label}

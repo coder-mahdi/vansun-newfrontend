@@ -10,8 +10,8 @@ import { cartActions } from "./cart-store";
 
 export function variantSummary(l: CartLine) {
   return [
-    METAL_LABEL[l.metal],
-    l.gem !== "none" ? GEM_LABEL[l.gem] : null,
+    METAL_LABEL[l.metal] ?? l.metal,
+    l.gem !== "none" ? (GEM_LABEL[l.gem] ?? l.gem) : null,
     l.gauge,
     l.size,
   ]

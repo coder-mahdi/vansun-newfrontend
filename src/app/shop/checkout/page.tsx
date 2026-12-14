@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { RecaptchaV3Provider } from "@/components/recaptcha/RecaptchaV3Provider";
 import { CheckoutClient } from "@/components/shop/checkout/CheckoutClient";
 
 export const metadata: Metadata = {
@@ -9,7 +10,10 @@ export const metadata: Metadata = {
 export default function ShopCheckoutPage() {
   return (
     <div className="shop-container">
-      <CheckoutClient />
+      {/* reCAPTCHA v3 (same site key as booking): only loaded on checkout */}
+      <RecaptchaV3Provider>
+        <CheckoutClient />
+      </RecaptchaV3Provider>
     </div>
   );
 }
