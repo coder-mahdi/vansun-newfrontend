@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRef, useState, type CSSProperties } from "react";
 import { cn } from "@/lib/helpers";
 import { findVariant, formatCad, shopProductHref, variantPrice } from "@/lib/shop-format";
+import { cartLook, defaultGem, defaultMetal } from "@/lib/shop-look";
 import type { MetalFinish, ShopProduct } from "@/types/shop";
 import { cartActions } from "./cart/cart-store";
 import { ProductVisual } from "./ProductVisual";
@@ -21,9 +22,9 @@ export function metalSwatch(id: MetalFinish) {
 
 export function ProductCard({ product, priority }: { product: ShopProduct; priority?: boolean }) {
   const ref = useRef<HTMLElement>(null);
-  const [metal, setMetal] = useState<MetalFinish>(product.metals[0]?.id ?? "titanium");
+  const [metal, setMetal] = useState<MetalFinish>(() => defaultMetal(product));
   const [added, setAdded] = useState(false);
-  const gem = product.gems[0]?.id ?? "none";
+  const gem = defaultGem(product);
   const price = variantPrice(product, metal, gem);
 
   const onMove = (e: React.PointerEvent) => {
@@ -58,6 +59,7 @@ export function ProductCard({ product, priority }: { product: ShopProduct; prior
       size: v?.size ?? product.sizes[0] ?? "",
       unitPrice: v?.price ?? price,
       quantity: 1,
+      look: cartLook(product, gem),
     });
     setAdded(true);
     setTimeout(() => setAdded(false), 1600);

@@ -5,6 +5,7 @@ import { useRef, useState } from "react";
 import { contentImageUrl } from "@/lib/content-assets";
 import { cn } from "@/lib/helpers";
 import { formatCad, variantInStock, variantPrice } from "@/lib/shop-format";
+import { cartLook, defaultGem, defaultMetal, lookDesign, visualGem } from "@/lib/shop-look";
 import type { GemColor, MetalFinish, ShopProduct } from "@/types/shop";
 import { cartActions } from "./cart/cart-store";
 import { JewelryViewer3D } from "./JewelryViewer3D";
@@ -47,14 +48,15 @@ type Tab = "studio" | "photos";
 
 function defaultSelection(product: ShopProduct) {
   const base = {
-    metal: product.metals[0]?.id ?? ("titanium" as MetalFinish),
-    gem: product.gems[0]?.id ?? ("none" as GemColor),
+    metal: defaultMetal(product),
+    gem: defaultGem(product),
     gauge: product.gauges[0] ?? "",
     size: product.sizes[0] ?? "",
   };
-  const best = [...(product.variants ?? [])]
-    .filter((v) => v.inStock)
-    .sort((a, b) => a.price - b.price)[0];
+  const inStock = (product.variants ?? []).filter((v) => v.inStock);
+  // prefer the design's own metal when a buyable variant has it
+  const own = product.look ? inStock.filter((v) => v.metal === base.metal || v.metal === null) : [];
+  const best = [...(own.length ? own : inStock)].sort((a, b) => a.price - b.price)[0];
   if (!best) return base;
   return {
     metal: best.metal ?? base.metal,
@@ -94,6 +96,7 @@ export function ProductDetail({ product }: { product: ShopProduct }) {
         size,
         unitPrice: price,
         quantity: qty,
+        look: cartLook(product, gem),
       },
       false
     );
@@ -134,7 +137,13 @@ export function ProductDetail({ product }: { product: ShopProduct }) {
         <div className="pdp__stage-frame">
           <div className="pdp__glow" style={{ background: metalSwatch(metal) }} aria-hidden />
           {tab === "studio" ? (
-            <JewelryViewer3D kind={product.model} metal={metal} gem={gem} className="pdp__viewer" />
+            <JewelryViewer3D
+              kind={product.model}
+              metal={metal}
+              gem={visualGem(product.look, product.gems, gem)}
+              design={lookDesign(product.look)}
+              className="pdp__viewer"
+            />
           ) : (
             <div className="pdp__photo">
               {product.images[photo] && (
@@ -303,7 +312,7 @@ export function ProductDetail({ product }: { product: ShopProduct }) {
 
         <ul className="pdp__perks">
           <li>✦ Implant-grade, nickel-free</li>
-          <li>✦ Free fitting at our Granville St studio</li>
+          <li>✦ Free pickup at our Granville St studio</li>
           <li>✦ Free shipping over $120</li>
         </ul>
 

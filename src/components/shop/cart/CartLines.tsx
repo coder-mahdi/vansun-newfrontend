@@ -4,6 +4,7 @@ import Link from "next/link";
 import { GEM_LABEL, METAL_LABEL } from "@/data/shop-catalog";
 import { cn } from "@/lib/helpers";
 import { formatCad, shopProductHref } from "@/lib/shop-format";
+import { lookDesign } from "@/lib/shop-look";
 import type { CartLine } from "@/types/shop";
 import { JewelrySpinImage } from "../JewelrySpinImage";
 import { cartActions } from "./cart-store";
@@ -35,7 +36,14 @@ export function CartLines({
       {lines.map((l, i) => (
         <li key={l.key} className="cart-line" style={{ animationDelay: `${i * 60}ms` }}>
           <Link href={shopProductHref(l.slug)} className="cart-line__thumb" onClick={onNavigate}>
-            <JewelrySpinImage kind={l.model} metal={l.metal} gem={l.gem} alt={l.name} spinOnHover={false} />
+            <JewelrySpinImage
+              kind={l.model}
+              metal={l.metal}
+              gem={l.look?.gemColor ?? l.gem}
+              design={lookDesign(l.look)}
+              alt={l.name}
+              spinOnHover={false}
+            />
           </Link>
           <div className="cart-line__info">
             <Link href={shopProductHref(l.slug)} className="cart-line__name" onClick={onNavigate}>

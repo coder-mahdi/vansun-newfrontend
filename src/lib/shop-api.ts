@@ -9,6 +9,7 @@
  */
 import { MOCK_SHOP_PRODUCTS, SHOP_CATEGORIES } from "@/data/shop-catalog";
 import { isShopBackendLive, isShopMockMode, shopBackendFetch } from "@/lib/shop-backend";
+import { parseLook } from "@/lib/shop-look";
 import type { ShopCategorySlug, ShopProduct } from "@/types/shop";
 
 function isProduct(v: unknown): v is ShopProduct {
@@ -30,7 +31,10 @@ export async function fetchShopProducts(): Promise<ShopProduct[]> {
     const { status, data } = await shopBackendFetch("/products", { revalidate: 60 });
     if (status !== 200) throw new Error(`shop products failed: ${status}`);
     const items = (data as { items?: unknown })?.items;
-    return Array.isArray(items) ? items.filter(isProduct) : [];
+    // `look` is optional (older plugin versions don't send it): parse it, never reject the product for it
+    return Array.isArray(items)
+      ? items.filter(isProduct).map((p) => ({ ...p, look: parseLook(p.look, p.model) }))
+      : [];
   } catch (e) {
     console.error("[shop] products:", e);
     return [];

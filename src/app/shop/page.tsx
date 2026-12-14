@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { ShopCategoryTiles } from "@/components/shop/ShopCategoryTiles";
 import { ShopGrid } from "@/components/shop/ShopGrid";
 import { ShopHero } from "@/components/shop/ShopHero";
-import { ShopStudioBanner } from "@/components/shop/ShopStudioBanner";
+import { ShopHowItWorks, ShopStudioBanner } from "@/components/shop/ShopStudioBanner";
 import { fetchShopProducts } from "@/lib/shop-api";
 
 /** Live catalog/stock refresh (ISR). */
@@ -30,6 +30,7 @@ export default async function ShopPage() {
   return (
     <>
       <ShopHero />
+      <ShopHowItWorks />
       <ShopCategoryTiles counts={counts} />
       <div className="shop-container">
         <div className="shop-section-head" id="collection">

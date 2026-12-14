@@ -639,3 +639,27 @@
 .booking-wizard__btn {
   border-radius: 999px;
 }
+
+/* ── Services: third panel (online jewelry shop) ──────────────── */
+@media (min-width: 1024px) {
+  .services .services-items-container--three .services-item {
+    min-width: 0;
+    flex: 1 1 33.333%;
+  }
+
+  .services .services-items-container--three .services-item h3 {
+    font-size: clamp(2.6rem, 3.6vw, 3.6rem);
+  }
+}
+
+.services .services-item:nth-child(3) {
+  background: var(--vs-sand);
+}
+
+.services .services-item:nth-child(3) .button-group .btn-book::after {
+  animation: services-blink-gold 1.5s infinite;
+}
+
+.services .services-item:nth-child(3) .button-group .btn-gallery {
+  color: var(--vs-ink);
+}

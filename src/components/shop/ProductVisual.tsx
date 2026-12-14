@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { contentImageUrl } from "@/lib/content-assets";
 import { cn } from "@/lib/helpers";
+import { defaultGem, defaultMetal, lookDesign, visualGem } from "@/lib/shop-look";
 import type { GemColor, MetalFinish, ShopProduct } from "@/types/shop";
 import { JewelrySpinImage } from "./JewelrySpinImage";
 
@@ -35,8 +36,9 @@ export function ProductVisual({ product, metal, gem, className, sizes, spinOnHov
     <JewelrySpinImage
       className={cn("product-visual", className)}
       kind={product.model}
-      metal={metal ?? product.metals[0]?.id ?? "titanium"}
-      gem={gem ?? product.gems[0]?.id ?? "none"}
+      metal={metal ?? defaultMetal(product)}
+      gem={visualGem(product.look, product.gems, gem ?? defaultGem(product))}
+      design={lookDesign(product.look)}
       alt={`${product.name} — 3D render`}
       spinOnHover={spinOnHover}
     />

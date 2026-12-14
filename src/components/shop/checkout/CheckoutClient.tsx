@@ -369,7 +369,7 @@ export function CheckoutClient() {
                 {pickupEnabled && (
                   <label className={cn("option-card", delivery === "pickup" && "option-card--active")}>
                     <input type="radio" value="pickup" {...register("delivery")} />
-                    <strong>Pick up &amp; fitting in studio</strong>
+                    <strong>Pick up in studio</strong>
                     <span>Free · 1007 Granville St, Vancouver</span>
                   </label>
                 )}

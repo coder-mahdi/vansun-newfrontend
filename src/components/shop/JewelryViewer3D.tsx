@@ -11,12 +11,15 @@ import {
   configureRenderer,
   createStudioScene,
   disposeObject,
+  type JewelryDesign,
 } from "./three/jewelry-model";
 
 type Props = {
   kind: JewelryModelKind;
   metal: MetalFinish;
   gem: GemColor;
+  /** Product design (top shape, stones…). Absent = generic model for `kind`. */
+  design?: JewelryDesign | null;
   className?: string;
   /** Allow drag/zoom. Hero uses false (auto-spin + pointer parallax only). */
   interactive?: boolean;
@@ -35,6 +38,7 @@ export function JewelryViewer3D({
   kind,
   metal,
   gem,
+  design,
   className,
   interactive = true,
   autoRotateSpeed = 1.6,
@@ -167,8 +171,12 @@ export function JewelryViewer3D({
     };
   }, [interactive, autoRotateSpeed]);
 
-  // (re)build geometry when the model kind changes or gem toggles on/off
+  // (re)build geometry when the model kind / design changes or gem toggles on/off
   const hasGem = gem !== "none";
+  const top = design?.top;
+  const gemCount = design?.gemCount;
+  const ringStyle = design?.ringStyle;
+  const curved = design?.curved;
   useEffect(() => {
     const r = rt.current;
     if (!r) return;
@@ -176,13 +184,13 @@ export function JewelryViewer3D({
       r.scene.remove(r.model);
       disposeObject(r.model);
     }
-    const model = buildJewelry({ kind, metal, gem });
+    const model = buildJewelry({ top, gemCount, ringStyle, curved, kind, metal, gem });
     model.userData.baseScale = model.scale.x;
     r.scene.add(model);
     r.model = model;
     // metal/gem are applied by the effect below; geometry depends on kind + gem presence
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [kind, hasGem, ready]);
+  }, [kind, hasGem, top, gemCount, ringStyle, curved, ready]);
 
   // swap finish live without rebuilding
   useEffect(() => {

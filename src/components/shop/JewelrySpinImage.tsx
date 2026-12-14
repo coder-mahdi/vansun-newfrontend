@@ -4,11 +4,14 @@ import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/helpers";
 import type { GemColor, JewelryModelKind, MetalFinish } from "@/types/shop";
 import { bakeFrames, SPIN_FRAMES } from "./three/frame-renderer";
+import { designKey, type JewelryDesign } from "./three/jewelry-model";
 
 type Props = {
   kind: JewelryModelKind;
   metal: MetalFinish;
   gem: GemColor;
+  /** Product design (top shape, stones…). Absent = generic model for `kind`. */
+  design?: JewelryDesign | null;
   alt: string;
   className?: string;
   /** When true, scrubbing the pointer across the image spins the piece 360°. */
@@ -19,9 +22,14 @@ type Props = {
  * Product visual rendered from the 3D model (baked frames).
  * Hover → frames load once, then the pointer X position scrubs the rotation.
  */
-export function JewelrySpinImage({ kind, metal, gem, alt, className, spinOnHover = true }: Props) {
+export function JewelrySpinImage({ kind, metal, gem, design, alt, className, spinOnHover = true }: Props) {
   const ref = useRef<HTMLDivElement>(null);
-  const look = `${kind}|${metal}|${gem}`;
+  const look = `${kind}|${metal}|${gem}|${designKey(design)}`;
+  // primitives so effects only re-run when the design itself changes
+  const top = design?.top;
+  const gemCount = design?.gemCount;
+  const ringStyle = design?.ringStyle;
+  const curved = design?.curved;
   // results are tagged with the look they belong to, so a variant change never shows stale frames
   const [stillState, setStill] = useState<{ look: string; src: string } | null>(null);
   const [framesState, setFrames] = useState<{ look: string; list: string[] } | null>(null);
@@ -40,7 +48,7 @@ export function JewelrySpinImage({ kind, metal, gem, alt, className, spinOnHover
       ([entry]) => {
         if (!entry.isIntersecting) return;
         io.disconnect();
-        bakeFrames({ kind, metal, gem }, 1).then((f) => {
+        bakeFrames({ top, gemCount, ringStyle, curved, kind, metal, gem }, 1).then((f) => {
           if (!cancelled && f[0]) setStill({ look, src: f[0] });
         });
       },
@@ -51,11 +59,11 @@ export function JewelrySpinImage({ kind, metal, gem, alt, className, spinOnHover
       cancelled = true;
       io.disconnect();
     };
-  }, [kind, metal, gem, look]);
+  }, [kind, metal, gem, top, gemCount, ringStyle, curved, look]);
 
   const ensureFrames = () => {
     if (!spinOnHover || frames) return;
-    bakeFrames({ kind, metal, gem }, SPIN_FRAMES).then((f) => {
+    bakeFrames({ ...design, kind, metal, gem }, SPIN_FRAMES).then((f) => {
       if (f.length) setFrames({ look, list: f });
     });
   };

@@ -10,22 +10,32 @@ import {
   pickLatestBlogVideo,
 } from "@/lib/blog-api";
 import { loadHomePageContent } from "@/lib/home-cms";
+import { isShopPublic } from "@/lib/shop-visibility";
 
 /** Always run CMS fetch at request time (avoids stale static HTML vs curl). */
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  const [blogPosts, home, videos] = await Promise.all([
+  const [blogPosts, home, videos, showShop] = await Promise.all([
     fetchBlogSummaries(),
     loadHomePageContent(),
     fetchBlogVideos(),
+    isShopPublic(),
   ]);
+  const shopPhoto = home.jewelry.slides[0];
   const latestVideo = pickLatestBlogVideo(videos);
 
   return (
     <>
       <HeroSection hero={home.hero} />
-      <ServicesSection serviceImages={home.serviceImages} />
+      <ServicesSection
+        serviceImages={home.serviceImages}
+        shopImage={
+          showShop && shopPhoto
+            ? { url: shopPhoto.source_url, alt: shopPhoto.alt || "Body jewelry from the Vansun online shop" }
+            : null
+        }
+      />
       <JewelryGallerySection
         title={home.jewelry.title}
         intro={home.jewelry.intro}

@@ -27,15 +27,15 @@ export function ShopHero() {
             ))}
           </h1>
           <p className="shop-hero__lead">
-            Implant-grade titanium and solid 14k gold, chosen by our piercers. Explore every piece in 3D, then wear it
-            home or have it fitted in studio.
+            Implant-grade titanium and solid 14k gold, chosen by our piercers. Explore every piece in 3D, order
+            online, and we&apos;ll ship it to you or have it ready for pickup at our studio.
           </p>
           <div className="shop-hero__ctas">
             <Link href="#collection" className="shop-btn shop-btn--light">
               Shop the collection
             </Link>
             <Link href="/book/piercing" className="shop-btn shop-btn--outline-light">
-              Book a fitting
+              Book a piercing
             </Link>
           </div>
         </div>
@@ -50,7 +50,7 @@ export function ShopHero() {
         <div className="shop-hero__marquee-track">
           {Array.from({ length: 2 }).map((_, k) => (
             <span key={k}>
-              ✦ ASTM F-136 Titanium ✦ Solid 14k Gold ✦ Nickel-free ✦ Free in-studio fitting ✦ Ships from Vancouver ✦
+              ✦ ASTM F-136 Titanium ✦ Solid 14k Gold ✦ Nickel-free ✦ Shipped across Canada ✦ Free studio pickup ✦
               Threadless &amp; internally threaded&nbsp;
             </span>
           ))}

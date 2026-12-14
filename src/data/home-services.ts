@@ -6,6 +6,8 @@ export type HomeServiceGalleryLink = {
 };
 
 export type HomeService = {
+  /** Which image slot / panel this is. */
+  kind: "tattoo" | "piercing" | "shop";
   title: string;
   description: string;
   /** File in `public/dev-cms/` (mock); swap to CMS URL when live. */
@@ -19,6 +21,7 @@ export type HomeService = {
 
 export const homeServices: HomeService[] = [
   {
+    kind: "tattoo",
     title: "Tattoo",
     description:
       "Custom tattoo work tailored to your story. Browse the gallery and book a consultation.",
@@ -29,6 +32,7 @@ export const homeServices: HomeService[] = [
     galleryLinks: [{ label: "Tattoo gallery", href: "/gallery/tattoo" }],
   },
   {
+    kind: "piercing",
     title: "Piercing",
     description:
       "Safe, precise piercing with jewelry options to match your style.",
@@ -43,3 +47,14 @@ export const homeServices: HomeService[] = [
     ],
   },
 ];
+
+/** Third panel, shown while the online shop is public. Image = first jewelry gallery photo (CMS). */
+export const homeShopService: Omit<HomeService, "imageUrl" | "imageAlt"> = {
+  kind: "shop",
+  title: "Jewelry Shop",
+  description:
+    "Implant-grade titanium and 14k gold body jewelry, shown in 3D. Order online for delivery or free pickup at the studio.",
+  bookLabel: "Shop jewelry",
+  bookHref: "/shop",
+  galleryLinks: [{ label: "Jewelry gallery", href: "/gallery/jewelry" }],
+};

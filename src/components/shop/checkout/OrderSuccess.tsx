@@ -172,7 +172,7 @@ export function OrderSuccess({ id, orderKey, mockOrder, redirectStatus }: Props)
               Keep shopping
             </Link>
             <Link href="/book/piercing" className="shop-btn shop-btn--ghost">
-              Book a fitting
+              Book a piercing
             </Link>
           </div>
         </>

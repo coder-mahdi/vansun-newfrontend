@@ -31,7 +31,7 @@ export function ShopSubnav() {
             <Link href="/shop#collection" className={cn(pathname === "/shop" && "is-active")}>
               Collection
             </Link>
-            <Link href="/book/piercing">Book a fitting</Link>
+            <Link href="/book/piercing">Book piercing</Link>
           </nav>
         )}
         <button

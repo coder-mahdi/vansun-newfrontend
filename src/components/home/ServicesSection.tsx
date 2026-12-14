@@ -1,28 +1,37 @@
 import Image from "next/image";
 import Link from "next/link";
 
-import { homeServices } from "@/data/home-services";
+import { homeServices, homeShopService, type HomeService } from "@/data/home-services";
 import { cn } from "@/lib/helpers";
 
 export function ServicesSection({
   className,
   serviceImages,
+  shopImage,
 }: {
   className?: string;
   serviceImages: {
     tattoo: { url: string; alt: string };
     piercing: { url: string; alt: string };
   };
+  /** Set while the online shop is public → adds the "Jewelry Shop" panel. */
+  shopImage?: { url: string; alt: string } | null;
 }) {
-  const items = homeServices.map((item) => {
-    const key = item.title.toLowerCase() === "tattoo" ? "tattoo" : "piercing";
-    const cms = serviceImages[key];
+  const items: HomeService[] = homeServices.map((item) => {
+    const cms = serviceImages[item.kind === "tattoo" ? "tattoo" : "piercing"];
     return {
       ...item,
+      // the jewelry gallery moves to the shop panel when that panel is shown
+      galleryLinks: shopImage
+        ? item.galleryLinks?.filter((g) => g.href !== "/gallery/jewelry")
+        : item.galleryLinks,
       imageUrl: cms.url,
       imageAlt: cms.alt,
     };
   });
+  if (shopImage) {
+    items.push({ ...homeShopService, imageUrl: shopImage.url, imageAlt: shopImage.alt });
+  }
 
   return (
     <section
@@ -31,7 +40,7 @@ export function ServicesSection({
       aria-labelledby="services-heading"
     >
       <h2 id="services-heading">Services</h2>
-      <div className="services-items-container">
+      <div className={cn("services-items-container", items.length === 3 && "services-items-container--three")}>
         {items.map((item) => (
           <article key={item.bookHref} className="services-item">
             <h3>{item.title}</h3>

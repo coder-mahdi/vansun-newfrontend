@@ -7,6 +7,7 @@ import {
   buildJewelry,
   configureRenderer,
   createStudioScene,
+  designKey,
   disposeObject,
   type JewelryLook,
 } from "./jewelry-model";
@@ -56,7 +57,8 @@ const nextTick = () =>
   );
 
 function lookKey(look: JewelryLook, frames: number) {
-  return `${look.kind}|${look.metal}|${look.gem}|${frames}`;
+  // every design field is part of the key so cached frames never mix two designs
+  return `${look.kind}|${look.metal}|${look.gem}|${designKey(look)}|${frames}`;
 }
 
 /**

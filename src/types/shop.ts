@@ -26,6 +26,36 @@ export type JewelryModelKind =
 export type MetalFinish = "titanium" | "gold" | "rose-gold" | "black";
 export type GemColor = "clear" | "opal" | "emerald" | "ruby" | "sapphire" | "none";
 
+/** Decorative top / front of a piece (labret & stud tops, barbell ends, ring charms). */
+export type JewelryTop =
+  | "none"
+  | "ball"
+  | "disc"
+  | "gem"
+  | "heart"
+  | "star"
+  | "moon"
+  | "flower"
+  | "cluster"
+  | "marquise_fan"
+  | "leaf_climber"
+  | "spike";
+
+/** Shape of rings / hoops / clickers. */
+export type RingStyle = "plain" | "pave_front" | "charm_drop" | "segment" | "septum_v";
+
+/** Per-product design of the procedural 3D model (from the WP product fields). */
+export type ProductLook = {
+  top: JewelryTop;
+  metalColor: MetalFinish;
+  gemColor: GemColor;
+  /** Stones on the top / along the front (0–30). */
+  gemCount: number;
+  ringStyle: RingStyle;
+  /** Barbells: curved (navel) bar instead of straight. */
+  curved: boolean;
+};
+
 export type ShopMetalOption = {
   id: MetalFinish;
   label: string;
@@ -80,6 +110,8 @@ export type ShopProduct = {
   modelUrl?: string | null;
   /** Exact per-combination prices/stock from the backend. Absent in mock data. */
   variants?: ShopVariant[];
+  /** Design of the 3D model. `null`/absent = generic model for `model` (category). */
+  look?: ProductLook | null;
   updatedAt: string;
 };
 
@@ -95,6 +127,8 @@ export type CartLine = {
   size: string;
   unitPrice: number;
   quantity: number;
+  /** Design of the 3D thumbnail (display only, never sent to checkout). */
+  look?: ProductLook | null;
 };
 
 /** Server quote returned by `/api/shop/quote` (prices recalculated by the backend). */
