@@ -1,18 +1,28 @@
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Site-wide brand palette (same as the online shop) */
+  --vs-ink: #1c1406;
+  --vs-brown: #3d2c00;
+  --vs-cream: #faf7ee;
+  --vs-sand: #efe8d6;
+  --vs-line: rgba(61, 44, 0, 0.14);
+  --vs-gold: #c9a24a;
+  --vs-gold-soft: #e9d49a;
+  --vs-muted: #7a705c;
+  --vs-radius: 22px;
+  --vs-radius-sm: 14px;
+  --vs-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --vs-shadow: 0 18px 40px -24px rgba(28, 20, 6, 0.45);
+  --vs-shadow-lg: 0 30px 60px -30px rgba(28, 20, 6, 0.5);
+
+  /* Light brand look on every device (OS dark mode made some text unreadable) */
+  --background: var(--vs-cream);
+  --foreground: var(--vs-ink);
+  color-scheme: light;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: "Lato", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--vs-font-sans), "Lato", ui-sans-serif, system-ui, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
 }

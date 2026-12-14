@@ -123,7 +123,7 @@
     background: linear-gradient(135deg, #ffd93d 0%, #ffb347 100%);
     color: $color-primary;
     text-decoration: none;
-    font-family: "Fredoka", sans-serif;
+    font-family: $font-fredoka;
     font-weight: 700;
     font-size: 1rem;
     letter-spacing: 0.02em;
@@ -148,7 +148,7 @@
   .hero-tattnix-tagline {
     margin: 0;
     color: rgba($color-primary-hex, 0.78);
-    font-family: "Fredoka", sans-serif;
+    font-family: $font-fredoka;
     font-size: 0.92rem;
     font-weight: 500;
     letter-spacing: 0.01em;

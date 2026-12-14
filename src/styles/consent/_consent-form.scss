@@ -3,7 +3,7 @@
 .consent-form-page {
   flex: 1;
   width: 100%;
-  background-color: #faffee;
+  background-color: #faf7ee;
   min-height: 50vh;
 }
 
@@ -101,7 +101,7 @@
     font: inherit;
     cursor: pointer;
     background: #3d2c00;
-    color: #faffee;
+    color: #faf7ee;
     border: 2px solid #3d2c00;
 
     &:disabled {
@@ -163,7 +163,7 @@
 
   &__btn--primary {
     background: #3d2c00;
-    color: #faffee;
+    color: #faf7ee;
 
     &:hover {
       background: transparent;
@@ -196,7 +196,7 @@
     padding: 0;
     display: flex;
     flex-direction: column;
-    background: #faffee;
+    background: #faf7ee;
     border: 2px solid #3d2c00;
     border-radius: 8px;
     overflow: hidden;

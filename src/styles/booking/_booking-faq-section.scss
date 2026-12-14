@@ -1,7 +1,7 @@
 .booking-faq-section {
   width: 100%;
   box-sizing: border-box;
-  background-color: #faffee;
+  background-color: #faf7ee;
   padding: 2.5rem 1.5rem 2rem;
 
   .faq-container {
@@ -10,12 +10,12 @@
     padding: 1.5rem;
     background: rgb(61, 44, 0);
     border-radius: 12px;
-    border: 1px solid rgba(250, 255, 238, 0.12);
+    border: 1px solid rgba(250, 247, 238, 0.12);
     box-shadow: 0 10px 28px rgba(61, 44, 0, 0.18);
 
     h3 {
-      font-family: "Playfair Display", serif;
-      color: rgb(250, 255, 238);
+      font-family: $font-heading;
+      color: rgb(250, 247, 238);
       margin-bottom: 1.5rem;
       text-align: center;
       font-size: 1.5rem;
@@ -29,8 +29,8 @@
 
     .faq-empty-message {
       margin: 0;
-      font-family: "Playfair Display", serif;
-      color: rgba(250, 255, 238, 0.88);
+      font-family: $font-heading;
+      color: rgba(250, 247, 238, 0.88);
       font-size: 1rem;
     }
   }
@@ -42,15 +42,15 @@
   }
 
   .faq-item {
-    border: 1px solid rgba(250, 255, 238, 0.14);
+    border: 1px solid rgba(250, 247, 238, 0.14);
     border-radius: 8px;
     overflow: hidden;
     transition: background 0.3s ease, border-color 0.3s ease;
-    background: rgba(250, 255, 238, 0.06);
+    background: rgba(250, 247, 238, 0.06);
 
     &.open {
-      background: rgba(250, 255, 238, 0.12);
-      border-color: rgba(250, 255, 238, 0.24);
+      background: rgba(250, 247, 238, 0.12);
+      border-color: rgba(250, 247, 238, 0.24);
 
       .faq-answer {
         max-height: min(3000px, 120vh);
@@ -68,8 +68,8 @@
     background: none;
     border: none;
     text-align: left;
-    color: rgb(250, 255, 238);
-    font-family: "Playfair Display", serif;
+    color: rgb(250, 247, 238);
+    font-family: $font-heading;
     font-size: 1.1rem;
     cursor: pointer;
     display: flex;
@@ -79,14 +79,14 @@
     transition: background 0.3s ease;
 
     &:hover {
-      background: rgba(250, 255, 238, 0.08);
+      background: rgba(250, 247, 238, 0.08);
     }
   }
 
   .faq-icon {
     flex-shrink: 0;
     font-size: 1.5rem;
-    color: rgb(250, 255, 238);
+    color: rgb(250, 247, 238);
     transition: transform 0.3s ease;
     opacity: 0.8;
   }
@@ -99,8 +99,8 @@
 
     .faq-answer-content {
       padding: 1.2rem;
-      color: rgb(250, 255, 238);
-      font-family: "Playfair Display", serif;
+      color: rgb(250, 247, 238);
+      font-family: $font-heading;
       line-height: 1.6;
       opacity: 0.92;
       white-space: pre-wrap;
@@ -110,9 +110,9 @@
   .faq-loading,
   .faq-error {
     text-align: center;
-    color: rgb(250, 255, 238);
+    color: rgb(250, 247, 238);
     padding: 1rem;
-    font-family: "Playfair Display", serif;
+    font-family: $font-heading;
     background: rgba(61, 44, 0, 0.1);
     border-radius: 4px;
   }

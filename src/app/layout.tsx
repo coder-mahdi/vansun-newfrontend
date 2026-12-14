@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Script from "next/script";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
+import { fontVariables } from "@/app/fonts";
 import { isShopPublic } from "@/lib/shop-visibility";
 import {
   brandAppleTouchIconPath,
@@ -74,7 +75,7 @@ export default async function RootLayout({
   };
 
   return (
-    <html lang="en" className="h-full antialiased">
+    <html lang="en" className={`h-full antialiased ${fontVariables}`}>
       <Script
         src="https://www.googletagmanager.com/gtag/js?id=G-CRMWDTR335"
         strategy="afterInteractive"

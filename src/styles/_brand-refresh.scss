@@ -1,0 +1,641 @@
+// ============================================================================
+// Brand refresh: the whole site follows the online shop's look
+// (cream/sand palette, Playfair serif headings, rounded photos, pill buttons, soft cards).
+// Visual only: no layout logic, markup or behaviour changes. Imported last so it can
+// restyle the original section partials without editing every one of them.
+// ============================================================================
+
+// ---- shared helpers ---------------------------------------------------------
+
+@mixin vs-eyebrow {
+  font-family: $font-primary;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 3px;
+  line-height: 1.2;
+  text-transform: uppercase;
+  color: #9a7a2e; // gold, darkened for contrast on sand
+}
+
+@mixin vs-photo($radius: var(--vs-radius)) {
+  border-radius: $radius;
+  overflow: hidden;
+  box-shadow: var(--vs-shadow);
+}
+
+@mixin vs-card {
+  background: #fff;
+  border: 1px solid var(--vs-line);
+  border-radius: var(--vs-radius);
+  overflow: hidden;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.8) inset;
+  transition:
+    transform 0.45s var(--vs-ease),
+    box-shadow 0.45s var(--vs-ease),
+    border-color 0.3s;
+
+  &:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--vs-shadow-lg);
+    border-color: rgba(61, 44, 0, 0.22);
+  }
+}
+
+@mixin vs-btn-solid {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0 1.4rem;
+  border-radius: 999px;
+  border: 1px solid var(--vs-brown);
+  background: var(--vs-brown);
+  color: var(--vs-cream);
+  font-family: $font-primary;
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  text-decoration: none;
+  transition:
+    transform 0.35s var(--vs-ease),
+    box-shadow 0.35s var(--vs-ease),
+    background 0.3s;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 26px -14px rgba(28, 20, 6, 0.7);
+    background: var(--vs-ink);
+  }
+}
+
+@mixin vs-btn-outline($on-dark: false) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 40px;
+  padding: 0 1.15rem;
+  border-radius: 999px;
+  font-family: $font-primary;
+  font-size: 0.88rem;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  text-decoration: none;
+  transition:
+    background 0.3s,
+    color 0.3s,
+    transform 0.35s var(--vs-ease);
+
+  @if $on-dark {
+    border: 1px solid rgba(250, 247, 238, 0.45);
+    background: transparent;
+    color: var(--vs-cream);
+
+    &:hover {
+      background: var(--vs-cream);
+      color: var(--vs-ink);
+    }
+  } @else {
+    border: 1px solid var(--vs-line);
+    background: rgba(255, 255, 255, 0.7);
+    color: var(--vs-ink);
+
+    &:hover {
+      background: #fff;
+      border-color: rgba(61, 44, 0, 0.3);
+      transform: translateY(-1px);
+    }
+  }
+}
+
+// ---- page enter transition (app/template.tsx) --------------------------------
+
+.vs-page-enter {
+  animation: vs-page-in 0.6s var(--vs-ease) both;
+}
+
+@keyframes vs-page-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vs-page-enter {
+    animation: none;
+  }
+}
+
+// ---- home -------------------------------------------------------------------
+
+.hero {
+  background: radial-gradient(120% 80% at 50% 0%, #fffdf6 0%, var(--vs-cream) 55%, #f4eedf 100%);
+
+  .slider-container {
+    padding-top: 0.9rem;
+  }
+
+  .slider-item {
+    @include vs-photo(18px);
+    margin-right: 12px;
+  }
+
+  h1 {
+    font-weight: 400;
+    letter-spacing: 0.06em;
+    color: var(--vs-ink);
+  }
+
+  h2 {
+    font-style: italic;
+    font-weight: 400;
+    color: #8a6a22;
+  }
+}
+
+.services > h2,
+.jewelry-gallery-section__bar {
+  @include vs-eyebrow;
+  padding: 1.15rem;
+  background: var(--vs-sand);
+  border-bottom: 1px solid var(--vs-line);
+}
+
+.services .services-item:nth-child(1) {
+  background: var(--vs-sand);
+}
+
+.services .services-item:nth-child(2) {
+  background: var(--vs-cream);
+}
+
+.services .services-item h3 {
+  color: var(--vs-ink);
+}
+
+.services .services-item .services-image {
+  @include vs-photo;
+  width: 170px;
+  height: 200px;
+}
+
+.services .services-item p {
+  color: #4a3d22;
+}
+
+.services .services-item .button-group {
+  margin-top: 1.25rem;
+  gap: 0.6rem;
+
+  .btn-book {
+    @include vs-btn-solid;
+
+    &::after {
+      border-color: var(--vs-gold-soft);
+    }
+  }
+
+  .btn-gallery {
+    @include vs-btn-outline;
+    border-bottom: 1px solid var(--vs-line);
+    padding-bottom: 0;
+    opacity: 1;
+  }
+}
+
+.services .services-item:nth-child(2) .button-group .btn-book::after {
+  border-color: var(--vs-gold-soft);
+  animation: services-blink-gold 1.5s infinite;
+}
+
+.services .services-item:nth-child(1) .button-group .btn-book::after {
+  animation: services-blink-gold 1.5s infinite;
+}
+
+.services .services-item:nth-child(2) .button-group .btn-gallery {
+  color: var(--vs-ink);
+}
+
+@keyframes services-blink-gold {
+  50% {
+    background-color: var(--vs-gold-soft);
+  }
+}
+
+.jewelry-gallery-section {
+  background: linear-gradient(180deg, var(--vs-cream) 0%, #f6f0e2 100%);
+
+  &__marquee {
+    padding: 1rem 0 1.5rem;
+    border-top: 0;
+  }
+
+  &__item {
+    @include vs-photo(18px);
+    margin-right: 12px;
+    background: #fff;
+  }
+}
+
+.home-piercing-showcase {
+  &__title {
+    font-weight: 400;
+  }
+
+  &__card {
+    @include vs-card;
+  }
+
+  &__caption {
+    font-family: $font-heading;
+    font-size: 1.1rem;
+    font-weight: 400;
+    letter-spacing: 0;
+  }
+
+  &__link {
+    @include vs-btn-solid;
+  }
+}
+
+.about-container .about-image .about-image__img {
+  border-radius: var(--vs-radius);
+}
+
+.about-container .about-image {
+  border-radius: var(--vs-radius);
+  overflow: hidden;
+  box-shadow: var(--vs-shadow);
+}
+
+// ---- dark surfaces: same deep brown gradient as the shop hero ----------------
+
+@mixin vs-dark-surface {
+  background: radial-gradient(120% 90% at 75% 20%, #3a2a08 0%, #1c1406 60%, #120c02 100%);
+  color: var(--vs-cream);
+}
+
+// ---- footer -------------------------------------------------------------------
+
+.site-footer {
+  @include vs-dark-surface;
+
+  &__brand {
+    font-weight: 400;
+    letter-spacing: -0.01em;
+  }
+
+  &__text-link {
+    font-weight: 400;
+    text-decoration: none;
+    border-bottom: 1px solid rgba(250, 247, 238, 0.35);
+    padding-bottom: 2px;
+    transition: border-color 0.3s, opacity 0.3s;
+
+    &:hover {
+      opacity: 1;
+      border-color: var(--vs-gold-soft);
+    }
+  }
+
+  &__btn {
+    @include vs-btn-outline(true);
+    width: 100%;
+    min-height: 44px;
+    font-size: 0.92rem;
+  }
+
+  &__consent-panel {
+    border-radius: var(--vs-radius-sm);
+    overflow: hidden;
+    border-color: rgba(250, 247, 238, 0.3);
+    background: #1c1406;
+  }
+
+  &__consent-panel .site-footer__btn {
+    border-radius: 0;
+    border: none;
+  }
+}
+
+// ---- blog list, blog cards, home "From the blog" ----------------------------------
+
+.blogs-page,
+.featured-blogs-section {
+  background: linear-gradient(180deg, var(--vs-sand) 0%, #f5efe0 100%);
+}
+
+.blogs-page__title,
+.featured-blogs-section__title {
+  font-weight: 400;
+}
+
+.blog-card {
+  @include vs-card;
+}
+
+.blog-card__title {
+  font-weight: 400;
+}
+
+.blogs-page__filter {
+  border-radius: 999px;
+  border-color: var(--vs-line);
+  background: rgba(255, 255, 255, 0.7);
+  padding: 0.5rem 1.1rem;
+
+  &--active {
+    background: var(--vs-brown);
+    border-color: var(--vs-brown);
+    color: var(--vs-cream);
+  }
+}
+
+.blogs-page__show-more {
+  @include vs-btn-outline;
+  text-decoration: none;
+}
+
+.blogs-page__video-frame,
+.blogs-page__video-card {
+  border-radius: var(--vs-radius-sm);
+  overflow: hidden;
+}
+
+.featured-blogs-featured__link {
+  @include vs-card;
+  background: #fff;
+}
+
+.featured-blogs-featured__heading {
+  font-weight: 400;
+}
+
+.featured-blogs-video__frame {
+  @include vs-photo;
+}
+
+.featured-blogs-video__label,
+.featured-blogs-titles__label {
+  @include vs-eyebrow;
+}
+
+.blog-hero__cover {
+  @include vs-photo;
+}
+
+// ---- about page -------------------------------------------------------------------
+
+.about-hero__title,
+.about-studio__title,
+.piercer-section__title,
+.booking-notice-section__title {
+  font-weight: 400;
+}
+
+.about-hero__image-wrap {
+  @include vs-photo;
+}
+
+.about-studio--light {
+  background: var(--vs-cream);
+}
+
+.about-studio--dark {
+  @include vs-dark-surface;
+}
+
+.about-studio__frame,
+.about-studio__frame--wide {
+  @include vs-photo;
+  border: 0;
+}
+
+.about-studio--dark .about-studio__frame {
+  border: 1px solid rgba(250, 247, 238, 0.14);
+}
+
+.piercer-section__card {
+  @include vs-card;
+}
+
+.piercer-section__reviews-link {
+  @include vs-btn-solid;
+}
+
+// ---- gallery --------------------------------------------------------------------
+
+.gallery-card {
+  @include vs-card;
+  background: #fff;
+
+  &:hover {
+    transform: translateY(-4px);
+  }
+}
+
+.gallery-card__caption-title {
+  font-family: $font-heading;
+  font-weight: 400;
+}
+
+.gallery-type-selector a {
+  border-radius: 999px;
+  border-color: var(--vs-line);
+  background: rgba(255, 255, 255, 0.7);
+}
+
+.gallery-type-selector a.gallery-type-selector__link--active {
+  background: var(--vs-brown);
+  border-color: var(--vs-brown);
+  color: var(--vs-cream);
+}
+
+// ---- booking pages ------------------------------------------------------------------
+
+.booking-page__title {
+  font-weight: 400;
+  letter-spacing: 0.05em;
+  color: var(--vs-ink);
+
+  &::after {
+    background: var(--vs-gold);
+    height: 2px;
+    width: 72px;
+  }
+}
+
+.booking-form {
+  @include vs-dark-surface;
+  border-radius: var(--vs-radius);
+  box-shadow: var(--vs-shadow-lg);
+
+  input,
+  select,
+  textarea {
+    border-radius: 12px;
+    border: 1px solid transparent;
+  }
+
+  .terms-checkbox {
+    border-radius: 12px;
+  }
+
+  .submit-row button[type="submit"] {
+    border-radius: 999px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+  }
+}
+
+.booking-faq-section .faq-container {
+  @include vs-dark-surface;
+  border-radius: var(--vs-radius);
+  box-shadow: var(--vs-shadow-lg);
+
+  h3 {
+    font-weight: 400;
+    font-size: 1.8rem;
+  }
+}
+
+.booking-faq-section .faq-item {
+  border-radius: var(--vs-radius-sm);
+}
+
+.booking-related__block {
+  border-radius: var(--vs-radius);
+}
+
+.booking-related__title {
+  font-weight: 400;
+}
+
+.booking-related-video {
+  @include vs-card;
+}
+
+.piercing-book-page__quick-nav a,
+.piercing-price-list-inline-link {
+  text-underline-offset: 4px;
+}
+
+.piercing-price-list-explorer__row {
+  border-radius: var(--vs-radius-sm);
+}
+
+.piercing-price-list-explorer__panel-title {
+  font-weight: 400;
+}
+
+// ---- consent form & legal -------------------------------------------------------------
+
+.consent-form-success__btn {
+  border-radius: 999px;
+}
+
+.consent-form-success__panel {
+  border-radius: var(--vs-radius-sm);
+}
+
+.consent-form-container {
+  border-radius: var(--vs-radius);
+}
+
+.terms-and-conditions {
+  @include vs-dark-surface;
+}
+
+.terms-and-conditions__section {
+  background: rgba(250, 247, 238, 0.04);
+  border: 1px solid rgba(250, 247, 238, 0.12);
+  border-radius: var(--vs-radius);
+}
+
+.terms-and-conditions__heading,
+.terms-and-conditions__title {
+  font-weight: 400;
+}
+
+// ---- serif titles that were bold: regular weight like the shop ---------------------
+
+.gallery-header h1 {
+  font-weight: 400;
+  font-size: clamp(2.4rem, 6vw, 3.8rem);
+  color: var(--vs-ink);
+}
+
+.blogs-page__video-title,
+.blogs-page__section-title {
+  font-weight: 400;
+}
+
+.gallery-page,
+.gallery-header {
+  // matches the shop collection background
+  background-color: transparent;
+}
+
+// ---- blog article -------------------------------------------------------------------------
+
+.blog-hero h1 {
+  font-weight: 400;
+}
+
+.blog-content-section__html h2,
+.blog-content-section__html h3,
+.blog-content-section__html h4 {
+  font-weight: 500;
+}
+
+// ---- consent form fields ------------------------------------------------------------------
+
+.consent-form-container {
+  h1 {
+    font-weight: 400;
+    font-size: clamp(1.8rem, 4.5vw, 2.6rem);
+  }
+
+  input[type="text"],
+  input[type="email"],
+  input[type="tel"],
+  input[type="date"] {
+    min-height: 46px;
+    padding: 0.6rem 0.9rem;
+    border: 1px solid var(--vs-line);
+    border-radius: 12px;
+    background: #fff;
+    transition:
+      border-color 0.2s,
+      box-shadow 0.2s;
+
+    &:focus {
+      outline: none;
+      border-color: var(--vs-brown);
+      box-shadow: 0 0 0 3px rgba(201, 162, 74, 0.25);
+    }
+  }
+
+  button[type="submit"] {
+    border-radius: 999px;
+    font-weight: 700;
+    min-height: 48px;
+    border: 1px solid var(--vs-brown);
+  }
+}
+
+/* ── Piercing wizard + price list ─────────────────────────────── */
+.booking-wizard__panel {
+  @include vs-dark-surface;
+  border-radius: var(--vs-radius);
+}
+
+.booking-wizard__btn {
+  border-radius: 999px;
+}

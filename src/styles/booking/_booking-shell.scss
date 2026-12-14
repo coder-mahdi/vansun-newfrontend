@@ -63,7 +63,7 @@
 }
 
 .booking-page__schedule-error {
-  color: #faffee;
+  color: #faf7ee;
   background: rgba(220, 53, 69, 0.95);
   padding: 0.75rem 1rem;
   border-radius: 8px;
@@ -78,7 +78,7 @@
   font-size: 0.88rem;
   line-height: 1.45;
   color: rgba(61, 44, 0, 0.95);
-  background: rgba(250, 255, 238, 0.92);
+  background: rgba(250, 247, 238, 0.92);
   border: 1px dashed rgba(61, 44, 0, 0.35);
 }
 
@@ -115,7 +115,7 @@
 
   label {
     display: block;
-    color: rgba(250, 255, 238, 1);
+    color: rgba(250, 247, 238, 1);
     font-weight: 500;
     margin-bottom: 0.75rem;
     font-size: 1.1rem;
@@ -125,7 +125,7 @@
   select,
   textarea {
     width: 100%;
-    background-color: rgba(250, 255, 238, 0.9);
+    background-color: rgba(250, 247, 238, 0.9);
     border: 2px solid transparent;
     border-radius: 8px;
     padding: 0.75rem 1rem;
@@ -136,13 +136,13 @@
 
     &:focus {
       outline: none;
-      border-color: rgba(250, 255, 238, 1);
-      background-color: rgba(250, 255, 238, 1);
-      box-shadow: 0 0 0 3px rgba(250, 255, 238, 0.3);
+      border-color: rgba(250, 247, 238, 1);
+      background-color: rgba(250, 247, 238, 1);
+      box-shadow: 0 0 0 3px rgba(250, 247, 238, 0.3);
     }
 
     &:disabled {
-      background-color: rgba(250, 255, 238, 0.5);
+      background-color: rgba(250, 247, 238, 0.5);
       cursor: not-allowed;
     }
 
@@ -201,7 +201,7 @@
   .terms-checkbox {
     margin: 0;
     padding: 0.75rem;
-    background-color: rgb(250, 255, 238);
+    background-color: rgb(250, 247, 238);
     border-radius: 6px;
     border: 1px solid rgba(61, 44, 0, 0.2);
     flex: 1;
@@ -262,14 +262,14 @@
     margin: 0 0 0.5rem;
     font-size: 1.35rem;
     font-weight: 600;
-    color: rgba(250, 255, 238, 1);
+    color: rgba(250, 247, 238, 1);
   }
 
   .booking-form__step-sub {
     margin: 0 0 1.25rem;
     font-size: 0.95rem;
     line-height: 1.5;
-    color: rgba(250, 255, 238, 0.78);
+    color: rgba(250, 247, 238, 0.78);
   }
 
   .design-explanation-row {
@@ -292,7 +292,7 @@
         position: relative;
         width: 100%;
         min-height: 200px;
-        border: 2px dashed rgba(250, 255, 238, 0.3);
+        border: 2px dashed rgba(250, 247, 238, 0.3);
         border-radius: 8px;
         display: flex;
         flex-direction: column;
@@ -300,11 +300,11 @@
         justify-content: center;
         padding: 1rem;
         transition: all 0.3s ease;
-        background-color: rgba(250, 255, 238, 0.05);
+        background-color: rgba(250, 247, 238, 0.05);
 
         &:hover {
-          border-color: rgba(250, 255, 238, 0.5);
-          background-color: rgba(250, 255, 238, 0.1);
+          border-color: rgba(250, 247, 238, 0.5);
+          background-color: rgba(250, 247, 238, 0.1);
         }
 
         .design-file-input {
@@ -320,7 +320,7 @@
 
         &::before {
           content: "Click or tap to upload reference (optional)";
-          color: rgba(250, 255, 238, 0.7);
+          color: rgba(250, 247, 238, 0.7);
           font-size: 0.9rem;
           text-align: center;
           pointer-events: none;
@@ -346,9 +346,9 @@
           }
 
           .remove-design-btn {
-            background-color: rgba(250, 255, 238, 0.12);
-            color: rgba(250, 255, 238, 0.95);
-            border: 1px solid rgba(250, 255, 238, 0.35);
+            background-color: rgba(250, 247, 238, 0.12);
+            color: rgba(250, 247, 238, 0.95);
+            border: 1px solid rgba(250, 247, 238, 0.35);
             padding: 0.5rem 1rem;
             border-radius: 4px;
             cursor: pointer;
@@ -356,7 +356,7 @@
             transition: all 0.3s ease;
 
             &:hover {
-              background-color: rgba(250, 255, 238, 0.2);
+              background-color: rgba(250, 247, 238, 0.2);
             }
           }
         }
@@ -366,7 +366,7 @@
     .explanation-field textarea {
       width: 100%;
       min-height: 140px;
-      background-color: rgba(250, 255, 238, 0.9);
+      background-color: rgba(250, 247, 238, 0.9);
       border: 2px solid transparent;
       border-radius: 8px;
       padding: 0.75rem 1rem;
@@ -379,9 +379,9 @@
 
       &:focus {
         outline: none;
-        border-color: rgba(250, 255, 238, 1);
-        background-color: rgba(250, 255, 238, 1);
-        box-shadow: 0 0 0 3px rgba(250, 255, 238, 0.3);
+        border-color: rgba(250, 247, 238, 1);
+        background-color: rgba(250, 247, 238, 1);
+        box-shadow: 0 0 0 3px rgba(250, 247, 238, 0.3);
       }
 
       &::placeholder {
@@ -399,7 +399,7 @@
     button[type="submit"] {
       width: 100%;
       max-width: none;
-      background-color: rgba(250, 255, 238, 1);
+      background-color: rgba(250, 247, 238, 1);
       color: rgba(61, 44, 0, 1);
       padding: 1rem 2rem;
       border-radius: 8px;
@@ -410,14 +410,14 @@
       cursor: pointer;
 
       &:hover {
-        background-color: rgba(250, 255, 238, 0.9);
+        background-color: rgba(250, 247, 238, 0.9);
         transform: translateY(-2px);
         box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
       }
 
       &:focus {
         outline: none;
-        box-shadow: 0 0 0 3px rgba(250, 255, 238, 0.5);
+        box-shadow: 0 0 0 3px rgba(250, 247, 238, 0.5);
       }
     }
   }
@@ -470,7 +470,7 @@
 
       &.email-btn {
         background-color: #3d2c00;
-        color: #faffee;
+        color: #faf7ee;
 
         &:hover {
           background-color: transparent;
@@ -492,7 +492,7 @@
           left: 0;
           width: 100%;
           height: 100%;
-          background: linear-gradient(45deg, #3d2c00 0%, #faffee 100%);
+          background: linear-gradient(45deg, #3d2c00 0%, #faf7ee 100%);
           opacity: 0;
           transition: opacity 0.3s ease;
           z-index: -1;

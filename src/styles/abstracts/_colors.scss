@@ -1,8 +1,11 @@
 // Main colors
 $color-primary: rgb(61, 44, 0);
 $color-primary-hex: #3d2c00;
-$color-light: rgb(250, 255, 238);
-$color-light-hex: #faffee;
+$color-light: rgb(250, 247, 238);
+$color-light-hex: #faf7ee;
+$color-ink: #1c1406;
+$color-sand: #efe8d6;
+$color-gold: #c9a24a;
 
 // Color usage
 $color-header-bg: $color-primary;
@@ -11,4 +14,4 @@ $color-text-light: $color-light;
 $color-bg-light: $color-light;
 
 /** Distinct surface for home blog strip (About uses `$color-light`). */
-$color-surface-blog: rgb(223, 218, 196);
+$color-surface-blog: rgb(239, 232, 214);

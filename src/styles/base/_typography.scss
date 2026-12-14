@@ -1,6 +1,7 @@
 // Typography variables
-$font-primary: "Lato", sans-serif;
-$font-heading: "Wix Madefor Text", sans-serif;
+$font-primary: var(--vs-font-sans), "Lato", system-ui, sans-serif;
+$font-heading: var(--vs-font-serif), "Playfair Display", Georgia, serif;
+$font-fredoka: var(--vs-font-fredoka), "Fredoka", sans-serif;
 
 $font-size-base: 16px;
 $font-size-h1: 64px;
@@ -44,15 +45,17 @@ h4,
 h5,
 h6 {
   font-family: $font-heading;
-  font-weight: $font-weight-bold;
+  // editorial serif like the online shop: regular weight, slightly tight tracking
+  font-weight: $font-weight-regular;
   line-height: $line-height-heading;
+  letter-spacing: -0.01em;
 }
 
 h1 {
   font-size: $font-size-h1;
-  letter-spacing: -0.03em;
-  font-weight: $font-weight-bold;
-  line-height: 0.9;
+  letter-spacing: -0.02em;
+  font-weight: $font-weight-regular;
+  line-height: 1.02;
 }
 
 h2 {
