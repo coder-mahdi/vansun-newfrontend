@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { canViewShop } from "@/lib/shop-visibility";
 import { clientIpFrom, isShopBackendLive, isShopMockMode, SHOP_UNAVAILABLE, shopBackendFetch } from "@/lib/shop-backend";
 import { mockQuote } from "@/lib/shop-mock-quote";
 
@@ -15,6 +16,7 @@ export async function POST(req: Request) {
   const lines = Array.isArray(body.lines) ? body.lines.slice(0, 30) : [];
   const delivery = body.delivery === "pickup" ? "pickup" : "ship";
 
+  if (!(await canViewShop())) return NextResponse.json(SHOP_UNAVAILABLE, { status: 503 });
   if (!isShopBackendLive()) {
     if (!isShopMockMode()) return NextResponse.json(SHOP_UNAVAILABLE, { status: 503 });
     return NextResponse.json(mockQuote(lines, delivery));

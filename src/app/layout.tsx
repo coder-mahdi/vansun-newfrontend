@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Script from "next/script";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
+import { isShopPublic } from "@/lib/shop-visibility";
 import {
   brandAppleTouchIconPath,
   brandDefaultShareImagePath,
@@ -55,11 +56,13 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const showShop = await isShopPublic();
+
   const localBusinessSchema = {
     "@context": "https://schema.org",
     "@type": "LocalBusiness",
@@ -89,9 +92,9 @@ export default function RootLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusinessSchema) }}
         />
-        <SiteHeader />
+        <SiteHeader showShop={showShop} />
         <main className="relative z-0 flex-1">{children}</main>
-        <SiteFooter />
+        <SiteFooter showShop={showShop} />
       </body>
     </html>
   );

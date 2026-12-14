@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { canViewShop } from "@/lib/shop-visibility";
 import { clientIpFrom, isShopBackendLive, isShopMockMode, SHOP_UNAVAILABLE, shopBackendFetch } from "@/lib/shop-backend";
 import { mockQuote } from "@/lib/shop-mock-quote";
 
@@ -17,6 +18,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "bad_request" }, { status: 400 });
   }
 
+  if (!(await canViewShop())) return NextResponse.json(SHOP_UNAVAILABLE, { status: 503 });
   if (!isShopBackendLive()) {
     if (!isShopMockMode()) return NextResponse.json(SHOP_UNAVAILABLE, { status: 503 });
     // Mock mode: no real order or payment.

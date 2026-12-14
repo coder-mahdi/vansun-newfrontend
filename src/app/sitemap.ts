@@ -3,6 +3,7 @@ import { SHOP_CATEGORIES } from "@/data/shop-catalog";
 import { fetchBlogSummaries } from "@/lib/blog-api";
 import { blogPostHref } from "@/lib/blog-routes";
 import { fetchShopProducts } from "@/lib/shop-api";
+import { isShopPublic } from "@/lib/shop-visibility";
 import { shopCategoryHref, shopProductHref } from "@/lib/shop-format";
 import { siteOrigin } from "@/lib/site-url";
 
@@ -37,17 +38,21 @@ function safeDate(value: string | undefined): Date | undefined {
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const origin = siteOrigin();
   // a failing CMS must never break the sitemap
-  const [summaries, products] = await Promise.all([
+  const [summaries, shopPublic] = await Promise.all([
     fetchBlogSummaries().catch(() => []),
-    fetchShopProducts().catch(() => []),
+    isShopPublic(),
   ]);
+  // hidden shop (WP switch off): no /shop URLs at all
+  const products = shopPublic ? await fetchShopProducts().catch(() => []) : [];
 
   const latestProduct = products
     .map((p) => safeDate(p.updatedAt))
     .filter((d): d is Date => Boolean(d))
     .sort((a, b) => b.getTime() - a.getTime())[0];
 
-  const staticEntries: MetadataRoute.Sitemap = STATIC_PATHS.map(({ path, changeFrequency, priority }) => ({
+  const staticEntries: MetadataRoute.Sitemap = STATIC_PATHS.filter(
+    ({ path }) => shopPublic || !path.startsWith("/shop")
+  ).map(({ path, changeFrequency, priority }) => ({
     url: `${origin}${path}`,
     ...(path === "/shop" && latestProduct ? { lastModified: latestProduct } : {}),
     changeFrequency,

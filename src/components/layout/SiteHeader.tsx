@@ -10,7 +10,8 @@ import { SiteBrandLink } from "./SiteBrandLink";
 
 const DESKTOP_MIN = 768;
 
-export function SiteHeader({ className }: { className?: string }) {
+export function SiteHeader({ className, showShop = false }: { className?: string; showShop?: boolean }) {
+  const nav = showShop ? headerNav : headerNav.filter((item) => item.href !== "/shop");
   const [menuOpen, setMenuOpen] = useState(false);
   const [bookSubOpen, setBookSubOpen] = useState(false);
 
@@ -60,7 +61,7 @@ export function SiteHeader({ className }: { className?: string }) {
         <div className="site-header__center">
           <BookNowDropdown />
         </div>
-        <MainNav className="site-header__nav" />
+        <MainNav className="site-header__nav" items={nav} />
       </div>
 
       <div className="site-header__bar site-header__bar--mobile">
@@ -110,7 +111,7 @@ export function SiteHeader({ className }: { className?: string }) {
         </div>
         <nav className="site-header__overlay-nav" aria-label="Main">
           <ul className="site-header__overlay-list">
-            {headerNav.map((item) => (
+            {nav.map((item) => (
               <li key={item.href} className="site-header__overlay-item">
                 <Link
                   className="site-header__overlay-link"
