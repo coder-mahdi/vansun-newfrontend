@@ -42,7 +42,7 @@ export type JewelryTop =
   | "spike";
 
 /** Shape of rings / hoops / clickers. */
-export type RingStyle = "plain" | "pave_front" | "charm_drop" | "segment" | "septum_v";
+export type RingStyle = "plain" | "pave_front" | "charm_drop" | "segment" | "septum_v" | "horseshoe";
 
 /** Per-product design of the procedural 3D model (from the WP product fields). */
 export type ProductLook = {

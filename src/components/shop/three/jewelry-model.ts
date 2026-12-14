@@ -577,7 +577,7 @@ function buildTop(top: JewelryTop, r: number, gem: GemColor, stones: number, bez
     case "disc":
       return buildDisc(r, gem, stones);
     case "gem":
-      return bezel ? bezelSetting(r, stones > 0) : prongSetting(r * 1.2, stones > 0);
+      return bezel ? bezelSetting(r, stones > 0) : prongSetting(r, stones > 0);
     case "heart":
       return buildHeartTop(r * 1.1, stones);
     case "star":
@@ -616,14 +616,36 @@ function buildDesignedLabret(top: JewelryTop, gem: GemColor, stones: number): TH
   return g;
 }
 
+/** Earring back: centre tube + two curled wings, facing the stone (+Z). */
+function butterflyBack(): THREE.Group {
+  const g = new THREE.Group();
+  const tube = metalMesh(new THREE.CylinderGeometry(0.11, 0.11, 0.26, 20));
+  tube.rotation.x = Math.PI / 2;
+  g.add(tube);
+  for (const side of [-1, 1]) {
+    const wing = metalMesh(new THREE.TorusGeometry(0.2, 0.06, 12, 32, Math.PI * 1.3));
+    // curl lies in the XZ plane, opening toward the stone
+    wing.rotation.x = Math.PI / 2;
+    wing.rotation.y = side < 0 ? Math.PI * 0.85 : -Math.PI * 0.15;
+    wing.position.set(side * 0.22, 0, -0.02);
+    g.add(wing);
+  }
+  return g;
+}
+
 function buildDesignedStud(top: JewelryTop, gem: GemColor, stones: number): THREE.Group {
   const g = new THREE.Group();
-  g.add(buildTop(top === "none" ? "ball" : top, SHAPED_TOPS.includes(top) ? 0.66 : 0.52, gem, stones, false));
-  const pin = metalMesh(new THREE.CylinderGeometry(0.07, 0.07, 1.7, 20));
+  const shaped = SHAPED_TOPS.includes(top);
+  // same scale as the labret top, so the stone reads as a small set stone, not the whole frame
+  g.add(buildTop(top === "none" ? "ball" : top, shaped ? 0.66 : 0.42, gem, stones, false));
+  const pin = metalMesh(new THREE.CylinderGeometry(0.07, 0.07, 1.5, 20));
   pin.rotation.x = Math.PI / 2;
-  pin.position.z = -1.15;
+  pin.position.z = -0.95;
   g.add(pin);
-  g.rotation.y = -0.35;
+  const back = butterflyBack();
+  back.position.z = -1.35;
+  g.add(back);
+  g.rotation.y = shaped ? -0.5 : -0.6;
   g.rotation.x = 0.2;
   return g;
 }
@@ -694,6 +716,22 @@ function buildStyledRing(
 
   const start = Math.PI * 1.12;
   const arc = Math.PI * 0.76;
+
+  if (style === "horseshoe") {
+    // open ring (~280°) with the gap at the bottom and a ball on each end
+    const gap = (Math.PI * 2 - (280 / 180) * Math.PI) / 2;
+    const band = metalMesh(new THREE.TorusGeometry(1, tube, 32, 160, Math.PI * 2 - gap * 2));
+    band.rotation.z = -Math.PI / 2 + gap;
+    g.add(band);
+    const br = Math.max(tube * 2.1, 0.14);
+    for (const a of [-Math.PI / 2 - gap, -Math.PI / 2 + gap]) {
+      const ball = metalMesh(new THREE.SphereGeometry(br, 32, 24));
+      ball.position.set(Math.cos(a), Math.sin(a), 0);
+      g.add(ball);
+    }
+    if (kind === "ring") g.rotation.x = -0.25;
+    return g;
+  }
 
   if (style === "septum_v") {
     // ring opened at the bottom, closed by a V that points down
@@ -773,13 +811,26 @@ function buildStyledRing(
     g.add(hingeAt(start, tube));
   }
   if (withGem) {
-    const lift = kind === "clicker" ? 0.17 : tube + 0.02;
-    const sr = Math.min(kind === "clicker" ? 0.09 : 0.075, (arc / stones) * 0.45);
-    for (const a of frontArc(stones, start, arc)) {
-      const s = smallStone(sr, true);
-      s.position.set(Math.cos(a), Math.sin(a), lift);
-      g.add(s);
-    }
+    // stones sit on the front of the (thick) band, facing out along its surface normal
+    const surface = kind === "clicker" ? 0.2 : tube;
+    const rows = stones > 14 ? 2 : 1;
+    const perRow = Math.ceil(stones / rows);
+    const sr = Math.min(surface * 0.42, (arc / perRow) * 0.46);
+    // angle around the tube's cross-section: π/2 = straight toward the viewer
+    const phis = rows === 1 ? [Math.PI / 2] : [Math.PI / 2 - 0.5, Math.PI / 2 + 0.5];
+    phis.forEach((phi, row) => {
+      const n = row === 0 ? perRow : stones - perRow;
+      // second row offset by half a stone so the rows interlock
+      const shift = row === 1 && n < perRow ? 0.5 / perRow : 0;
+      for (let i = 0; i < n; i++) {
+        const a = start + arc * ((i + 0.5) / perRow + shift);
+        const normal = new THREE.Vector3(Math.cos(a) * Math.cos(phi), Math.sin(a) * Math.cos(phi), Math.sin(phi));
+        const s = smallStone(sr, true);
+        s.position.set(Math.cos(a), Math.sin(a), 0).addScaledVector(normal, surface + sr * 0.15);
+        s.quaternion.setFromUnitVectors(Z, normal);
+        g.add(s);
+      }
+    });
   }
   if (kind === "ring") g.rotation.x = -0.25;
   return g;

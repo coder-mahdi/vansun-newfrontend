@@ -26,7 +26,7 @@ export const JEWELRY_TOPS: readonly JewelryTop[] = [
   "leaf_climber",
   "spike",
 ];
-export const RING_STYLES: readonly RingStyle[] = ["plain", "pave_front", "charm_drop", "segment", "septum_v"];
+export const RING_STYLES: readonly RingStyle[] = ["plain", "pave_front", "charm_drop", "segment", "septum_v", "horseshoe"];
 const METALS: readonly MetalFinish[] = ["titanium", "gold", "rose-gold", "black"];
 const GEMS: readonly GemColor[] = ["none", "clear", "opal", "emerald", "ruby", "sapphire"];
 
