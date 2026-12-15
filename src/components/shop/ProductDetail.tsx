@@ -9,6 +9,7 @@ import { cartLook, defaultGem, defaultMetal, lookDesign, visualGem } from "@/lib
 import type { GemColor, MetalFinish, ShopProduct } from "@/types/shop";
 import { cartActions } from "./cart/cart-store";
 import { JewelryViewer3D } from "./JewelryViewer3D";
+import { SuppliedModelViewer } from "./SuppliedModelViewer";
 import { metalSwatch } from "./ProductCard";
 
 const GEM_SWATCH: Record<GemColor, string> = {
@@ -76,6 +77,9 @@ export function ProductDetail({ product }: { product: ShopProduct }) {
   const [qty, setQty] = useState(1);
   const [tab, setTab] = useState<Tab>("studio");
   const [photo, setPhoto] = useState(0);
+  // supplied 3D models: named views from the model (`null` = turning 360° view)
+  const [views, setViews] = useState<string[]>([]);
+  const [view, setView] = useState<number | null>(null);
   const [added, setAdded] = useState(false);
   const addRef = useRef<HTMLButtonElement>(null);
 
@@ -108,6 +112,16 @@ export function ProductDetail({ product }: { product: ShopProduct }) {
     }, 800);
   };
 
+  const viewer = (
+    <JewelryViewer3D
+      kind={product.model}
+      metal={metal}
+      gem={visualGem(product.look, product.gems, gem)}
+      design={lookDesign(product.look)}
+      className="pdp__viewer"
+    />
+  );
+
   return (
     <div className="pdp">
       <div className="pdp__stage">
@@ -137,13 +151,17 @@ export function ProductDetail({ product }: { product: ShopProduct }) {
         <div className="pdp__stage-frame">
           <div className="pdp__glow" style={{ background: metalSwatch(metal) }} aria-hidden />
           {tab === "studio" ? (
-            <JewelryViewer3D
-              kind={product.model}
-              metal={metal}
-              gem={visualGem(product.look, product.gems, gem)}
-              design={lookDesign(product.look)}
-              className="pdp__viewer"
-            />
+            product.modelUrl ? (
+              <SuppliedModelViewer
+                url={product.modelUrl}
+                view={view}
+                onViews={setViews}
+                fallback={viewer}
+                className="pdp__viewer"
+              />
+            ) : (
+              viewer
+            )
           ) : (
             <div className="pdp__photo">
               {product.images[photo] && (
@@ -165,6 +183,25 @@ export function ProductDetail({ product }: { product: ShopProduct }) {
             </span>
           </p>
         </div>
+
+        {tab === "studio" && views.length > 0 && (
+          <div className="pdp__views" role="group" aria-label="3D views">
+            {["360°", ...views].map((label, i) => {
+              const target = i === 0 ? null : i - 1;
+              return (
+                <button
+                  key={`${i}-${label}`}
+                  type="button"
+                  className={cn("pdp__view", view === target && "pdp__view--active")}
+                  aria-pressed={view === target}
+                  onClick={() => setView(target)}
+                >
+                  {label}
+                </button>
+              );
+            })}
+          </div>
+        )}
 
         {tab === "photos" && product.images.length > 1 && (
           <div className="pdp__thumbs">

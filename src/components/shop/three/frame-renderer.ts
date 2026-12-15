@@ -11,6 +11,7 @@ import {
   disposeObject,
   type JewelryLook,
 } from "./jewelry-model";
+import { applyPose, loadSuppliedModel } from "./supplied-model";
 
 export const SPIN_FRAMES = 24;
 const SIZE = 560;
@@ -61,6 +62,49 @@ function lookKey(look: JewelryLook, frames: number) {
   return `${look.kind}|${look.metal}|${look.gem}|${designKey(look)}|${frames}`;
 }
 
+async function bakeProcedural(e: Engine, look: JewelryLook, frames: number) {
+  const model = buildJewelry(look);
+  e.scene.add(model);
+  const out: string[] = [];
+  try {
+    for (let i = 0; i < frames; i++) {
+      model.rotation.y = (i / frames) * Math.PI * 2;
+      e.renderer.render(e.scene, e.camera);
+      out.push(e.renderer.domElement.toDataURL("image/png"));
+      if (i % 4 === 3) await nextTick();
+    }
+  } finally {
+    e.scene.remove(model);
+    disposeObject(model);
+  }
+  return out;
+}
+
+/** `null` when the supplied model can't be loaded (the procedural one is baked instead). */
+async function bakeSupplied(e: Engine, url: string, frames: number) {
+  try {
+    const model = await loadSuppliedModel(url);
+    const camera = new THREE.PerspectiveCamera(32, 1);
+    const out: string[] = [];
+    try {
+      model.configure(e.renderer, e.scene.environment!);
+      for (let i = 0; i < frames; i++) {
+        applyPose(camera, model.spinPose(-(i / frames) * Math.PI * 2), model.radius);
+        e.renderer.render(model.scene, camera);
+        out.push(e.renderer.domElement.toDataURL("image/png"));
+        if (i % 4 === 3) await nextTick();
+      }
+    } finally {
+      configureRenderer(e.renderer);
+      model.dispose();
+    }
+    return out;
+  } catch (err) {
+    console.error("[shop] 3D model:", err);
+    return null;
+  }
+}
+
 /**
  * Bake `frames` images rotating 360° around Y. `frames=1` returns the hero still.
  * Calls are serialized so only one bake runs at a time.
@@ -73,20 +117,7 @@ export function bakeFrames(look: JewelryLook, frames: number): Promise<string[]>
   const job = queue.then(async () => {
     const e = getEngine();
     if (!e) return [];
-    const model = buildJewelry(look);
-    e.scene.add(model);
-    const out: string[] = [];
-    try {
-      for (let i = 0; i < frames; i++) {
-        model.rotation.y = (i / frames) * Math.PI * 2;
-        e.renderer.render(e.scene, e.camera);
-        out.push(e.renderer.domElement.toDataURL("image/png"));
-        if (i % 4 === 3) await nextTick();
-      }
-    } finally {
-      e.scene.remove(model);
-      disposeObject(model);
-    }
+    const out = (look.modelUrl && (await bakeSupplied(e, look.modelUrl, frames))) || (await bakeProcedural(e, look, frames));
     // frame 0 of the spin set doubles as the still
     if (frames > 1 && out[0]) cache.set(lookKey(look, 1), Promise.resolve([out[0]]));
     return out;

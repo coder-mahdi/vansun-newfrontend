@@ -14,7 +14,7 @@ export type ShopCategory = {
   tagline: string;
 };
 
-/** Procedural 3D model used by the viewer when no CMS `.glb` is provided. */
+/** Procedural 3D model used by the viewer when the product has no supplied model. */
 export type JewelryModelKind =
   | "ring"
   | "hoop"
@@ -54,6 +54,8 @@ export type ProductLook = {
   ringStyle: RingStyle;
   /** Barbells: curved (navel) bar instead of straight. */
   curved: boolean;
+  /** Supplied model shown instead of the procedural shape (copied from the product's `modelUrl`). */
+  modelUrl?: string | null;
 };
 
 export type ShopMetalOption = {
@@ -106,7 +108,7 @@ export type ShopProduct = {
    * When empty, the UI renders the 3D model as the product visual.
    */
   images: { localFile: string; cmsUrl?: string | null; alt: string }[];
-  /** Optional `.glb` from CMS for real scanned/modelled pieces. */
+  /** Supplied 3D model data (see `three/supplied-model.ts`), shown instead of the procedural one. */
   modelUrl?: string | null;
   /** Exact per-combination prices/stock from the backend. Absent in mock data. */
   variants?: ShopVariant[];

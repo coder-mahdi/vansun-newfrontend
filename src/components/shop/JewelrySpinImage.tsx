@@ -30,6 +30,7 @@ export function JewelrySpinImage({ kind, metal, gem, design, alt, className, spi
   const gemCount = design?.gemCount;
   const ringStyle = design?.ringStyle;
   const curved = design?.curved;
+  const modelUrl = design?.modelUrl;
   // results are tagged with the look they belong to, so a variant change never shows stale frames
   const [stillState, setStill] = useState<{ look: string; src: string } | null>(null);
   const [framesState, setFrames] = useState<{ look: string; list: string[] } | null>(null);
@@ -48,7 +49,7 @@ export function JewelrySpinImage({ kind, metal, gem, design, alt, className, spi
       ([entry]) => {
         if (!entry.isIntersecting) return;
         io.disconnect();
-        bakeFrames({ top, gemCount, ringStyle, curved, kind, metal, gem }, 1).then((f) => {
+        bakeFrames({ top, gemCount, ringStyle, curved, modelUrl, kind, metal, gem }, 1).then((f) => {
           if (!cancelled && f[0]) setStill({ look, src: f[0] });
         });
       },
@@ -59,7 +60,7 @@ export function JewelrySpinImage({ kind, metal, gem, design, alt, className, spi
       cancelled = true;
       io.disconnect();
     };
-  }, [kind, metal, gem, top, gemCount, ringStyle, curved, look]);
+  }, [kind, metal, gem, top, gemCount, ringStyle, curved, modelUrl, look]);
 
   const ensureFrames = () => {
     if (!spinOnHover || frames) return;

@@ -80,7 +80,7 @@ export function visualGem(look: ProductLook | null | undefined, gems: { id: GemC
 /** Geometry part of a look, for the 3D builders. */
 export function lookDesign(look: ProductLook | null | undefined) {
   if (!look) return null;
-  return { top: look.top, gemCount: look.gemCount, ringStyle: look.ringStyle, curved: look.curved };
+  return { top: look.top, gemCount: look.gemCount, ringStyle: look.ringStyle, curved: look.curved, modelUrl: look.modelUrl };
 }
 
 /** Look stored on a cart line: stone colour resolved to what the shopper sees. */

@@ -12,6 +12,8 @@ export type JewelryDesign = {
   gemCount?: number;
   ringStyle?: RingStyle;
   curved?: boolean;
+  /** Supplied model data drawn instead (`supplied-model.ts`); `buildJewelry` is then only the fallback. */
+  modelUrl?: string | null;
 };
 
 export type JewelryLook = JewelryDesign & {
@@ -23,7 +25,7 @@ export type JewelryLook = JewelryDesign & {
 /** Everything that changes geometry (metal / stone colour only swap materials). */
 export function designKey(d: JewelryDesign | null | undefined) {
   if (!d) return "-";
-  return `${d.top ?? ""}|${d.gemCount ?? ""}|${d.ringStyle ?? ""}|${d.curved ? 1 : 0}`;
+  return `${d.top ?? ""}|${d.gemCount ?? ""}|${d.ringStyle ?? ""}|${d.curved ? 1 : 0}|${d.modelUrl ?? ""}`;
 }
 
 const METAL: Record<MetalFinish, { color: string; roughness: number }> = {

@@ -83,7 +83,8 @@ export const cartActions = {
     const existing = state.lines.find((l) => l.key === key);
     const lines = existing
       ? state.lines.map((l) =>
-          l.key === key ? { ...l, quantity: Math.min(10, l.quantity + line.quantity) } : l
+          // take name, price and 3D look from the product as it is now, not from the saved line
+          l.key === key ? { ...line, key, quantity: Math.min(10, l.quantity + line.quantity) } : l
         )
       : [...state.lines, { ...line, key }];
     set({ lines, drawerOpen: openDrawer ? true : state.drawerOpen, pulse: state.pulse + 1 });
