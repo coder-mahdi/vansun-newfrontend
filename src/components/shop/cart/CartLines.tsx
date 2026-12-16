@@ -1,18 +1,26 @@
 "use client";
 
 import Link from "next/link";
-import { GEM_LABEL, METAL_LABEL } from "@/data/shop-catalog";
+import { GEM_LABEL } from "@/data/shop-catalog";
 import { cn } from "@/lib/helpers";
 import { formatCad, shopProductHref } from "@/lib/shop-format";
 import { lookDesign } from "@/lib/shop-look";
-import type { CartLine } from "@/types/shop";
+import type { CartLine, MetalFinish } from "@/types/shop";
 import { JewelrySpinImage } from "../JewelrySpinImage";
 import { cartActions } from "./cart-store";
 
+/** Only for carts saved without labels: says the colour, never claims a gold grade. */
+const METAL_COLOR: Record<MetalFinish, string> = {
+  titanium: "Titanium",
+  gold: "Gold",
+  "rose-gold": "Rose gold",
+  black: "Black",
+};
+
 export function variantSummary(l: CartLine) {
   return [
-    METAL_LABEL[l.metal] ?? l.metal,
-    l.gem !== "none" ? (GEM_LABEL[l.gem] ?? l.gem) : null,
+    l.metalLabel ?? METAL_COLOR[l.metal] ?? l.metal,
+    l.gem !== "none" ? (l.gemLabel ?? GEM_LABEL[l.gem] ?? l.gem) : null,
     l.gauge,
     l.size,
   ]

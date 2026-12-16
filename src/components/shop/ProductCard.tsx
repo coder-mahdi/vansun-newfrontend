@@ -4,8 +4,9 @@ import Link from "next/link";
 import { useRef, useState, type CSSProperties } from "react";
 import { cn } from "@/lib/helpers";
 import { findVariant, formatCad, shopProductHref, variantPrice } from "@/lib/shop-format";
-import { cartLook, defaultGem, defaultMetal } from "@/lib/shop-look";
-import type { MetalFinish, ShopProduct } from "@/types/shop";
+import { shopColorHref, shopColorLabel, type ShopListing } from "@/lib/shop-listings";
+import { cartLook } from "@/lib/shop-look";
+import type { MetalFinish } from "@/types/shop";
 import { cartActions } from "./cart/cart-store";
 import { ProductVisual } from "./ProductVisual";
 
@@ -20,11 +21,13 @@ export function metalSwatch(id: MetalFinish) {
   return SWATCH[id] ?? SWATCH.titanium;
 }
 
-export function ProductCard({ product, priority }: { product: ShopProduct; priority?: boolean }) {
+export function ProductCard({ listing, priority }: { listing: ShopListing; priority?: boolean }) {
+  const { product, gem, inStock } = listing;
   const ref = useRef<HTMLElement>(null);
-  const [metal, setMetal] = useState<MetalFinish>(() => defaultMetal(product));
+  const [metal, setMetal] = useState<MetalFinish>(listing.metal);
   const [added, setAdded] = useState(false);
-  const gem = defaultGem(product);
+  const colorLabel = listing.isColor ? shopColorLabel(product, metal, gem) : null;
+  const href = listing.isColor ? shopColorHref(product.slug, metal, gem) : shopProductHref(product.slug);
   const price = variantPrice(product, metal, gem);
 
   const onMove = (e: React.PointerEvent) => {
@@ -55,11 +58,13 @@ export function ProductCard({ product, priority }: { product: ShopProduct; prior
       model: product.model,
       metal,
       gem,
+      metalLabel: product.metals.find((m) => m.id === metal)?.label,
+      gemLabel: product.gems.find((g) => g.id === gem)?.label,
       gauge: v?.gauge ?? product.gauges[0] ?? "",
       size: v?.size ?? product.sizes[0] ?? "",
       unitPrice: v?.price ?? price,
       quantity: 1,
-      look: cartLook(product, gem),
+      look: cartLook(product, metal, gem),
     });
     setAdded(true);
     setTimeout(() => setAdded(false), 1600);
@@ -68,18 +73,22 @@ export function ProductCard({ product, priority }: { product: ShopProduct; prior
   return (
     <article
       ref={ref}
-      className={cn("product-card", !product.inStock && "product-card--soldout")}
+      className={cn("product-card", !inStock && "product-card--soldout")}
       onPointerMove={onMove}
       onPointerLeave={onLeave}
       style={{ "--rx": "0deg", "--ry": "0deg" } as CSSProperties}
     >
       <div className="product-card__inner">
-        <Link href={shopProductHref(product.slug)} className="product-card__media" aria-label={product.name}>
+        <Link
+          href={href}
+          className="product-card__media"
+          aria-label={[product.name, colorLabel].filter(Boolean).join(", ")}
+        >
           <ProductVisual product={product} metal={metal} gem={gem} />
           <span className="product-card__shine" aria-hidden />
-          {(product.badges?.length || !product.inStock) && (
+          {(product.badges?.length || !inStock) && (
             <span className="product-card__badges">
-              {!product.inStock && <span className="product-card__badge product-card__badge--muted">Sold out</span>}
+              {!inStock && <span className="product-card__badge product-card__badge--muted">Sold out</span>}
               {product.badges?.map((b) => (
                 <span key={b} className="product-card__badge">
                   {b}
@@ -93,7 +102,7 @@ export function ProductCard({ product, priority }: { product: ShopProduct; prior
         <div className="product-card__body">
           <div className="product-card__row">
             <h3 className="product-card__name">
-              <Link href={shopProductHref(product.slug)}>{product.name}</Link>
+              <Link href={href}>{product.name}</Link>
             </h3>
             <p className="product-card__price">
               {product.compareAtPrice && (
@@ -104,10 +113,12 @@ export function ProductCard({ product, priority }: { product: ShopProduct; prior
               </span>
             </p>
           </div>
-          <p className="product-card__subtitle">{product.subtitle}</p>
+          <p className="product-card__subtitle">
+            {[colorLabel, product.subtitle].filter(Boolean).join(" · ")}
+          </p>
           <div className="product-card__row product-card__row--foot">
             <ul className="product-card__swatches" aria-label="Metal">
-              {product.metals.map((mm) => (
+              {listing.metals.map((mm) => (
                 <li key={mm.id}>
                   <button
                     type="button"
@@ -125,9 +136,9 @@ export function ProductCard({ product, priority }: { product: ShopProduct; prior
               type="button"
               className={cn("product-card__add", added && "product-card__add--done")}
               onClick={quickAdd}
-              disabled={!product.inStock}
+              disabled={!inStock}
             >
-              {added ? "Added ✓" : product.inStock ? "Quick add" : "Notify me"}
+              {added ? "Added ✓" : inStock ? "Quick add" : "Notify me"}
             </button>
           </div>
         </div>

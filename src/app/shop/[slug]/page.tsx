@@ -7,6 +7,7 @@ import { ShopBreadcrumbs } from "@/components/shop/ShopBreadcrumbs";
 import { contentImageUrl } from "@/lib/content-assets";
 import { fetchShopProduct, fetchShopProducts, getShopCategory, relatedProducts } from "@/lib/shop-api";
 import { shopCategoryHref, shopProductHref } from "@/lib/shop-format";
+import { shopListing } from "@/lib/shop-listings";
 import { siteOrigin } from "@/lib/site-url";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -89,7 +90,7 @@ export default async function ShopProductPage({ params }: Props) {
           <ul className="shop-grid__list">
             {related.map((p, i) => (
               <Reveal as="li" key={p.slug} index={i} variant="scale" className="shop-grid__item">
-                <ProductCard product={p} />
+                <ProductCard listing={shopListing(p)} />
               </Reveal>
             ))}
           </ul>

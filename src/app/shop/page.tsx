@@ -4,6 +4,7 @@ import { ShopGrid } from "@/components/shop/ShopGrid";
 import { ShopHero } from "@/components/shop/ShopHero";
 import { ShopHowItWorks, ShopStudioBanner } from "@/components/shop/ShopStudioBanner";
 import { fetchShopProducts } from "@/lib/shop-api";
+import { shopListings } from "@/lib/shop-listings";
 
 /** Live catalog/stock refresh (ISR). */
 export const revalidate = 60;
@@ -22,8 +23,8 @@ export const metadata: Metadata = {
 
 export default async function ShopPage() {
   const products = await fetchShopProducts();
-  const counts = products.reduce<Record<string, number>>((acc, p) => {
-    acc[p.category] = (acc[p.category] ?? 0) + 1;
+  const counts = shopListings(products).reduce<Record<string, number>>((acc, { product }) => {
+    acc[product.category] = (acc[product.category] ?? 0) + 1;
     return acc;
   }, {});
 

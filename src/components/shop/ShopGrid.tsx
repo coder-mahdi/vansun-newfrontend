@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import { SHOP_CATEGORIES } from "@/data/shop-catalog";
 import { cn } from "@/lib/helpers";
 import { shopCategoryHref } from "@/lib/shop-format";
+import { shopListings } from "@/lib/shop-listings";
 import type { MetalFinish, ShopCategorySlug, ShopProduct } from "@/types/shop";
 import { metalSwatch, ProductCard } from "./ProductCard";
 import { Reveal } from "./Reveal";
@@ -31,15 +32,15 @@ export function ShopGrid({ products, activeCategory, id }: Props) {
   const [sort, setSort] = useState<Sort>("featured");
 
   const list = useMemo(() => {
-    let out = products.filter((p) => !activeCategory || p.category === activeCategory);
+    let out = shopListings(products.filter((p) => !activeCategory || p.category === activeCategory));
     if (metal) out = out.filter((p) => p.metals.some((m) => m.id === metal));
     if (withStone !== null)
-      out = out.filter((p) => p.gems.some((g) => g.id !== "none") === withStone);
+      out = out.filter((p) => p.product.gems.some((g) => g.id !== "none") === withStone);
     if (inStockOnly) out = out.filter((p) => p.inStock);
     const sorted = [...out];
     if (sort === "price-asc") sorted.sort((a, b) => a.price - b.price);
     if (sort === "price-desc") sorted.sort((a, b) => b.price - a.price);
-    if (sort === "new") sorted.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+    if (sort === "new") sorted.sort((a, b) => b.product.updatedAt.localeCompare(a.product.updatedAt));
     return sorted;
   }, [products, activeCategory, metal, withStone, inStockOnly, sort]);
 
@@ -142,8 +143,8 @@ export function ShopGrid({ products, activeCategory, id }: Props) {
       ) : (
         <ul className="shop-grid__list" key={filterKey}>
           {list.map((p, i) => (
-            <Reveal as="li" key={p.slug} index={i % 8} variant="scale" className="shop-grid__item">
-              <ProductCard product={p} priority={i < 4} />
+            <Reveal as="li" key={p.key} index={i % 8} variant="scale" className="shop-grid__item">
+              <ProductCard listing={p} priority={i < 4} />
             </Reveal>
           ))}
         </ul>

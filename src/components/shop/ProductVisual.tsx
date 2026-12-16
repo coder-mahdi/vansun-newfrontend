@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { contentImageUrl } from "@/lib/content-assets";
 import { cn } from "@/lib/helpers";
-import { defaultGem, defaultMetal, lookDesign, visualGem } from "@/lib/shop-look";
+import { colorFor, defaultGem, defaultMetal, lookDesign, lookFor, visualGem } from "@/lib/shop-look";
 import type { GemColor, MetalFinish, ShopProduct } from "@/types/shop";
 import { JewelrySpinImage } from "./JewelrySpinImage";
 
@@ -16,10 +16,13 @@ type Props = {
 
 /**
  * CMS/local photo when the product has images; otherwise the baked 3D render.
+ * Photos show the main piece, so its other colours always use their 3D model.
  */
-export function ProductVisual({ product, metal, gem, className, sizes, spinOnHover }: Props) {
+export function ProductVisual({ product, className, sizes, spinOnHover, ...selected }: Props) {
+  const metal = selected.metal ?? defaultMetal(product);
+  const gem = selected.gem ?? defaultGem(product);
   const first = product.images[0];
-  if (first) {
+  if (first && !colorFor(product, metal, gem)) {
     return (
       <div className={cn("product-visual product-visual--photo", className)}>
         <Image
@@ -36,9 +39,9 @@ export function ProductVisual({ product, metal, gem, className, sizes, spinOnHov
     <JewelrySpinImage
       className={cn("product-visual", className)}
       kind={product.model}
-      metal={metal ?? defaultMetal(product)}
-      gem={visualGem(product.look, product.gems, gem ?? defaultGem(product))}
-      design={lookDesign(product.look)}
+      metal={metal}
+      gem={visualGem(product.look, product.gems, gem)}
+      design={lookDesign(lookFor(product, metal, gem))}
       alt={`${product.name} — 3D render`}
       spinOnHover={spinOnHover}
     />

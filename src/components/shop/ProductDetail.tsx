@@ -1,15 +1,17 @@
 "use client";
 
 import Image from "next/image";
-import { useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { contentImageUrl } from "@/lib/content-assets";
 import { cn } from "@/lib/helpers";
 import { formatCad, variantInStock, variantPrice } from "@/lib/shop-format";
-import { cartLook, defaultGem, defaultMetal, lookDesign, visualGem } from "@/lib/shop-look";
+import { cartLook, defaultGem, defaultMetal, lookDesign, lookFor, visualGem } from "@/lib/shop-look";
 import type { GemColor, MetalFinish, ShopProduct } from "@/types/shop";
 import { cartActions } from "./cart/cart-store";
 import { JewelryViewer3D } from "./JewelryViewer3D";
 import { SuppliedModelViewer } from "./SuppliedModelViewer";
+import { preloadSuppliedModel } from "./three/supplied-model";
 import { metalSwatch } from "./ProductCard";
 
 const GEM_SWATCH: Record<GemColor, string> = {
@@ -67,6 +69,18 @@ function defaultSelection(product: ShopProduct) {
   };
 }
 
+/**
+ * Colour from the link (`?metal=gold&stone=ruby`, set by the shop list). Own component in a
+ * Suspense boundary so the rest of the page stays statically rendered.
+ */
+function ColorFromLink({ onColor }: { onColor: (metal: string | null, gem: string | null) => void }) {
+  const params = useSearchParams();
+  const metal = params.get("metal");
+  const gem = params.get("stone");
+  useEffect(() => onColor(metal, gem), [metal, gem, onColor]);
+  return null;
+}
+
 export function ProductDetail({ product }: { product: ShopProduct }) {
   // start on the cheapest in-stock combination so the first view is always buyable
   const start = defaultSelection(product);
@@ -79,7 +93,30 @@ export function ProductDetail({ product }: { product: ShopProduct }) {
   const [photo, setPhoto] = useState(0);
   // supplied 3D models: named views from the model (`null` = turning 360° view)
   const [views, setViews] = useState<string[]>([]);
-  const [view, setView] = useState<number | null>(null);
+  const [view, setView] = useState<string | null>(null);
+  const look = lookFor(product, metal, gem);
+
+  const pickFromLink = useCallback(
+    (m: string | null, g: string | null) => {
+      const linkedMetal = product.metals.find((x) => x.id === m)?.id;
+      const linkedGem = product.gems.find((x) => x.id === g)?.id;
+      if (linkedMetal) setMetal(linkedMetal);
+      if (linkedGem) setGem(linkedGem);
+    },
+    [product]
+  );
+  /** Select a colour; products with several colours also get it in the address, for sharing. */
+  const pick = (m: MetalFinish, g: GemColor) => {
+    setMetal(m);
+    setGem(g);
+    if (product.colors?.length) {
+      window.history.replaceState(null, "", `?${new URLSearchParams({ metal: m, stone: g })}`);
+    }
+  };
+  const preload = (m: MetalFinish, g: GemColor) => {
+    const url = lookFor(product, m, g)?.modelUrl;
+    if (url) preloadSuppliedModel(url);
+  };
   const [added, setAdded] = useState(false);
   const addRef = useRef<HTMLButtonElement>(null);
 
@@ -96,11 +133,13 @@ export function ProductDetail({ product }: { product: ShopProduct }) {
         model: product.model,
         metal,
         gem,
+        metalLabel,
+        gemLabel,
         gauge,
         size,
         unitPrice: price,
         quantity: qty,
-        look: cartLook(product, gem),
+        look: cartLook(product, metal, gem),
       },
       false
     );
@@ -117,13 +156,16 @@ export function ProductDetail({ product }: { product: ShopProduct }) {
       kind={product.model}
       metal={metal}
       gem={visualGem(product.look, product.gems, gem)}
-      design={lookDesign(product.look)}
+      design={lookDesign(look)}
       className="pdp__viewer"
     />
   );
 
   return (
     <div className="pdp">
+      <Suspense fallback={null}>
+        <ColorFromLink onColor={pickFromLink} />
+      </Suspense>
       <div className="pdp__stage">
         {product.images.length > 0 && (
           <div className="pdp__tabs" role="tablist">
@@ -151,9 +193,9 @@ export function ProductDetail({ product }: { product: ShopProduct }) {
         <div className="pdp__stage-frame">
           <div className="pdp__glow" style={{ background: metalSwatch(metal) }} aria-hidden />
           {tab === "studio" ? (
-            product.modelUrl ? (
+            look?.modelUrl ? (
               <SuppliedModelViewer
-                url={product.modelUrl}
+                url={look.modelUrl}
                 view={view}
                 onViews={setViews}
                 fallback={viewer}
@@ -184,10 +226,10 @@ export function ProductDetail({ product }: { product: ShopProduct }) {
           </p>
         </div>
 
-        {tab === "studio" && views.length > 0 && (
+        {tab === "studio" && look?.modelUrl && views.length > 0 && (
           <div className="pdp__views" role="group" aria-label="3D views">
             {["360°", ...views].map((label, i) => {
-              const target = i === 0 ? null : i - 1;
+              const target = i === 0 ? null : label;
               return (
                 <button
                   key={`${i}-${label}`}
@@ -249,7 +291,8 @@ export function ProductDetail({ product }: { product: ShopProduct }) {
                 type="button"
                 className={cn("swatch swatch--lg", metal === m.id && "swatch--active")}
                 style={{ background: metalSwatch(m.id) }}
-                onClick={() => setMetal(m.id)}
+                onClick={() => pick(m.id, gem)}
+                onPointerEnter={() => preload(m.id, gem)}
                 aria-pressed={metal === m.id}
                 aria-label={`${m.label}${m.priceDelta ? ` (+${formatCad(m.priceDelta)})` : ""}`}
                 title={m.label}
@@ -270,7 +313,8 @@ export function ProductDetail({ product }: { product: ShopProduct }) {
                   type="button"
                   className={cn("swatch swatch--lg swatch--gem", gem === g.id && "swatch--active")}
                   style={{ background: GEM_SWATCH[g.id] ?? GEM_SWATCH.clear }}
-                  onClick={() => setGem(g.id)}
+                  onClick={() => pick(metal, g.id)}
+                  onPointerEnter={() => preload(metal, g.id)}
                   aria-pressed={gem === g.id}
                   aria-label={g.label}
                   title={g.label}

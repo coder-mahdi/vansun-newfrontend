@@ -82,6 +82,13 @@ export type ShopVariant = {
   inStock: boolean;
 };
 
+/** The same piece in another colour. `null` metal/gem = any; `null` model = procedural 3D design. */
+export type ShopColor = {
+  metal: MetalFinish | null;
+  gem: GemColor | null;
+  modelUrl: string | null;
+};
+
 export type ShopProduct = {
   slug: string;
   name: string;
@@ -110,6 +117,8 @@ export type ShopProduct = {
   images: { localFile: string; cmsUrl?: string | null; alt: string }[];
   /** Supplied 3D model data (see `three/supplied-model.ts`), shown instead of the procedural one. */
   modelUrl?: string | null;
+  /** Other colours with their own 3D model. */
+  colors?: ShopColor[];
   /** Exact per-combination prices/stock from the backend. Absent in mock data. */
   variants?: ShopVariant[];
   /** Design of the 3D model. `null`/absent = generic model for `model` (category). */
@@ -125,6 +134,9 @@ export type CartLine = {
   model: JewelryModelKind;
   metal: MetalFinish;
   gem: GemColor;
+  /** Names as shown on the product page (absent on carts saved before this existed). */
+  metalLabel?: string;
+  gemLabel?: string;
   gauge: string;
   size: string;
   unitPrice: number;

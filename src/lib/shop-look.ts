@@ -9,6 +9,7 @@ import type {
   MetalFinish,
   ProductLook,
   RingStyle,
+  ShopColor,
   ShopProduct,
 } from "@/types/shop";
 
@@ -77,6 +78,22 @@ export function visualGem(look: ProductLook | null | undefined, gems: { id: GemC
   return gems.some((g) => g.id !== "none") ? gem : look.gemColor;
 }
 
+/** The product's colour entry for a selection; the most specific one wins. */
+export function colorFor(product: ShopProduct, metal: MetalFinish, gem: GemColor): ShopColor | null {
+  const score = (c: ShopColor) => Number(c.metal !== null) + Number(c.gem !== null);
+  const hits = (product.colors ?? []).filter(
+    (c) => (c.metal === null || c.metal === metal) && (c.gem === null || c.gem === gem)
+  );
+  return hits.sort((a, b) => score(b) - score(a))[0] ?? null;
+}
+
+/** The product's design in the selected colour (its own supplied model, when it has one). */
+export function lookFor(product: ShopProduct, metal: MetalFinish, gem: GemColor): ProductLook | null {
+  if (!product.look) return null;
+  const color = colorFor(product, metal, gem);
+  return { ...product.look, modelUrl: color ? color.modelUrl : product.modelUrl };
+}
+
 /** Geometry part of a look, for the 3D builders. */
 export function lookDesign(look: ProductLook | null | undefined) {
   if (!look) return null;
@@ -84,7 +101,7 @@ export function lookDesign(look: ProductLook | null | undefined) {
 }
 
 /** Look stored on a cart line: stone colour resolved to what the shopper sees. */
-export function cartLook(product: ShopProduct, gem: GemColor): ProductLook | null {
-  if (!product.look) return null;
-  return { ...product.look, gemColor: visualGem(product.look, product.gems, gem) };
+export function cartLook(product: ShopProduct, metal: MetalFinish, gem: GemColor): ProductLook | null {
+  const look = lookFor(product, metal, gem);
+  return look && { ...look, gemColor: visualGem(product.look, product.gems, gem) };
 }

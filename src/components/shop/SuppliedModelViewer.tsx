@@ -9,8 +9,8 @@ import { applyPose, loadSuppliedModel, mixPoses, type CameraPose } from "./three
 
 type Props = {
   url: string;
-  /** Index into the model's views; `null` = slowly turning 360° view. */
-  view: number | null;
+  /** Name of one of the model's views; `null` = slowly turning 360° view. */
+  view: string | null;
   /** View names, once the model is loaded. */
   onViews?: (labels: string[]) => void;
   /** Shown instead when the model can't be loaded. */
@@ -18,7 +18,12 @@ type Props = {
   className?: string;
 };
 
-type Runtime = { goTo: (view: number | null) => void; dispose: () => void };
+type Runtime = {
+  goTo: (view: string | null) => void;
+  /** What the shopper is looking at, so another colour of the piece can take over in place. */
+  state: () => { view: string | null; angle: number };
+  dispose: () => void;
+};
 
 const TWEEN_MS = 900;
 
@@ -26,8 +31,9 @@ const TWEEN_MS = 900;
 export function SuppliedModelViewer({ url, view, onViews, fallback, className }: Props) {
   const hostRef = useRef<HTMLDivElement>(null);
   const rt = useRef<Runtime | null>(null);
-  const [failed, setFailed] = useState(false);
-  const [ready, setReady] = useState(false);
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
+  const [loadedUrl, setLoadedUrl] = useState<string | null>(null);
+  const failed = failedUrl === url;
   const [hinted, setHinted] = useState(false);
 
   useEffect(() => {
@@ -57,7 +63,14 @@ export function SuppliedModelViewer({ url, view, onViews, fallback, className }:
         controls.enableZoom = false;
         controls.autoRotateSpeed = 1.6;
 
-        let current: number | null = null;
+        // another colour of the same piece: keep the view, without a new entrance
+        const before = rt.current?.state() ?? null;
+        const indexOf = (label: string | null) => {
+          const i = label === null ? -1 : model.views.findIndex((v) => v.label === label);
+          return i < 0 ? null : i;
+        };
+
+        let current: number | null = indexOf(before?.view ?? null);
         let pose: CameraPose = model.spinPose(0);
         let tween: { from: CameraPose; to: CameraPose; parts: (t: number) => void; start: number } | null = null;
         let resumeTimer: ReturnType<typeof setTimeout> | undefined;
@@ -84,7 +97,8 @@ export function SuppliedModelViewer({ url, view, onViews, fallback, className }:
             tween = { from, to, parts, start: performance.now() };
           }
         };
-        const goTo = (next: number | null) => {
+        const goTo = (label: string | null) => {
+          const next = indexOf(label);
           if (next === current) return;
           current = next;
           // drop leftover spin so the new view stands still
@@ -103,13 +117,20 @@ export function SuppliedModelViewer({ url, view, onViews, fallback, className }:
           camera.aspect = w / h;
           applyPose(camera, { ...pose, position: camera.position, target: controls.target }, model.radius);
         };
-        // entrance: turn in from the side and a little further away
-        const front = model.spinPose(0);
-        const away = model.spinPose(-1.6);
-        away.position.sub(away.target).multiplyScalar(1.5).add(away.target);
-        place(reduceMotion ? front : away);
-        resize();
-        start(front, away, () => {});
+        if (before) {
+          model.partsTween(current)(1);
+          place(current === null ? model.spinPose(before.angle) : model.views[current].pose);
+          resize();
+          land();
+        } else {
+          // entrance: turn in from the side and a little further away
+          const front = model.spinPose(0);
+          const away = model.spinPose(-1.6);
+          away.position.sub(away.target).multiplyScalar(1.5).add(away.target);
+          place(reduceMotion ? front : away);
+          resize();
+          start(front, away, () => {});
+        }
 
         const ro = new ResizeObserver(resize);
         ro.observe(host);
@@ -148,8 +169,16 @@ export function SuppliedModelViewer({ url, view, onViews, fallback, className }:
         };
         loop();
 
+        rt.current?.dispose();
         rt.current = {
           goTo,
+          state: () => {
+            const offset = camera.position.clone().sub(controls.target);
+            return {
+              view: current === null ? null : model.views[current].label,
+              angle: Math.atan2(offset.x, offset.z) - model.yaw,
+            };
+          },
           dispose: () => {
             cancelAnimationFrame(frame);
             clearTimeout(resumeTimer);
@@ -162,26 +191,34 @@ export function SuppliedModelViewer({ url, view, onViews, fallback, className }:
             renderer.domElement.remove();
           },
         };
-        setReady(true);
+        setLoadedUrl(url);
         onViews?.(model.views.map((v) => v.label));
       })
       .catch((e) => {
         if (cancelled) return;
         console.error("[shop] 3D model:", e);
-        setFailed(true);
+        rt.current?.dispose();
+        rt.current = null;
+        setFailedUrl(url);
       });
 
+    // the current model stays on screen until the next one has loaded
     return () => {
       cancelled = true;
-      rt.current?.dispose();
-      rt.current = null;
-      setReady(false);
     };
   }, [url, onViews]);
 
+  useEffect(
+    () => () => {
+      rt.current?.dispose();
+      rt.current = null;
+    },
+    []
+  );
+
   useEffect(() => {
-    if (ready) rt.current?.goTo(view);
-  }, [view, ready]);
+    rt.current?.goTo(view);
+  }, [view, loadedUrl]);
 
   if (failed) return fallback;
 

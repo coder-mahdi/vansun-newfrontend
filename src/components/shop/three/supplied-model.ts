@@ -36,6 +36,8 @@ export type SuppliedModel = {
   /** Centre of the piece; the 360° view orbits around it. */
   center: THREE.Vector3;
   radius: number;
+  /** Direction of the front view around the vertical axis (radians). */
+  yaw: number;
   views: { label: string; pose: CameraPose; parts: Record<string, Part> }[];
   /** 360° view: camera turned by `angle` radians from the front. */
   spinPose: (angle: number) => CameraPose;
@@ -61,6 +63,11 @@ function fetchModelData(url: string): Promise<ModelData> {
   dataCache.set(url, job);
   job.catch(() => dataCache.delete(url)); // allow a retry
   return job;
+}
+
+/** Start downloading a model the shopper is about to pick. */
+export function preloadSuppliedModel(url: string) {
+  fetchModelData(url).catch(() => undefined);
 }
 
 type Packed = { type: string; b64?: string; array?: ArrayLike<number> };
@@ -138,6 +145,7 @@ export async function loadSuppliedModel(url: string): Promise<SuppliedModel> {
     scene,
     center,
     radius: size / 2,
+    yaw,
     views: data.views.map((v) => ({ label: v.label, pose: toPose(v), parts: v.parts ?? {} })),
     spinPose: (angle) => {
       // same framing as the shop's other 3D models (camera at 0, 0.6, 6.2 around a ~3 unit piece)
