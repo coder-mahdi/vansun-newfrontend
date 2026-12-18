@@ -6,7 +6,7 @@ import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { contentImageUrl } from "@/lib/content-assets";
 import { cn } from "@/lib/helpers";
 import { formatCad, variantInStock, variantPrice } from "@/lib/shop-format";
-import { cartLook, defaultGem, defaultMetal, lookDesign, lookFor, visualGem } from "@/lib/shop-look";
+import { cartLook, defaultGem, defaultMetal, lookDesign, lookFor, pieceName, visualGem } from "@/lib/shop-look";
 import type { GemColor, MetalFinish, ShopProduct } from "@/types/shop";
 import { cartActions } from "./cart/cart-store";
 import { JewelryViewer3D } from "./JewelryViewer3D";
@@ -124,12 +124,13 @@ export function ProductDetail({ product }: { product: ShopProduct }) {
   const available = variantInStock(product, metal, gem, gauge || undefined, size || undefined);
   const metalLabel = product.metals.find((m) => m.id === metal)?.label;
   const gemLabel = product.gems.find((g) => g.id === gem)?.label;
+  const name = pieceName(product, metal, gem);
 
   const add = () => {
     cartActions.add(
       {
         slug: product.slug,
-        name: product.name,
+        name,
         model: product.model,
         metal,
         gem,
@@ -269,7 +270,7 @@ export function ProductDetail({ product }: { product: ShopProduct }) {
               {b}
             </span>
           ))}
-          <h1 className="pdp__title">{product.name}</h1>
+          <h1 className="pdp__title">{name}</h1>
           <p className="pdp__subtitle">{product.subtitle}</p>
           <p className="pdp__price">
             <span key={price} className="pdp__price-value">
@@ -430,7 +431,7 @@ export function ProductDetail({ product }: { product: ShopProduct }) {
 
       <div className="pdp__sticky" aria-hidden={!product.inStock}>
         <div>
-          <strong>{product.name}</strong>
+          <strong>{name}</strong>
           <span>{formatCad(price * qty)}</span>
         </div>
         <button type="button" className="shop-btn shop-btn--primary" onClick={add} disabled={!available}>

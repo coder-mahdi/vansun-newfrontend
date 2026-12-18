@@ -5,7 +5,7 @@ import { useRef, useState, type CSSProperties } from "react";
 import { cn } from "@/lib/helpers";
 import { findVariant, formatCad, shopProductHref, variantPrice } from "@/lib/shop-format";
 import { shopColorHref, shopColorLabel, type ShopListing } from "@/lib/shop-listings";
-import { cartLook } from "@/lib/shop-look";
+import { cartLook, pieceName } from "@/lib/shop-look";
 import type { MetalFinish } from "@/types/shop";
 import { cartActions } from "./cart/cart-store";
 import { ProductVisual } from "./ProductVisual";
@@ -29,6 +29,7 @@ export function ProductCard({ listing, priority }: { listing: ShopListing; prior
   const colorLabel = listing.isColor ? shopColorLabel(product, metal, gem) : null;
   const href = listing.isColor ? shopColorHref(product.slug, metal, gem) : shopProductHref(product.slug);
   const price = variantPrice(product, metal, gem);
+  const name = pieceName(product, metal, gem);
 
   const onMove = (e: React.PointerEvent) => {
     const el = ref.current;
@@ -54,7 +55,7 @@ export function ProductCard({ listing, priority }: { listing: ShopListing; prior
     if (product.variants?.length && !v?.inStock) return;
     cartActions.add({
       slug: product.slug,
-      name: product.name,
+      name,
       model: product.model,
       metal,
       gem,
@@ -82,7 +83,7 @@ export function ProductCard({ listing, priority }: { listing: ShopListing; prior
         <Link
           href={href}
           className="product-card__media"
-          aria-label={[product.name, colorLabel].filter(Boolean).join(", ")}
+          aria-label={[name, colorLabel].filter(Boolean).join(", ")}
         >
           <ProductVisual product={product} metal={metal} gem={gem} />
           <span className="product-card__shine" aria-hidden />
@@ -102,7 +103,7 @@ export function ProductCard({ listing, priority }: { listing: ShopListing; prior
         <div className="product-card__body">
           <div className="product-card__row">
             <h3 className="product-card__name">
-              <Link href={href}>{product.name}</Link>
+              <Link href={href}>{name}</Link>
             </h3>
             <p className="product-card__price">
               {product.compareAtPrice && (

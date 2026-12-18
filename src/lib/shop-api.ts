@@ -59,6 +59,7 @@ function normalizeProduct(p: ShopProduct): ShopProduct {
       metal: c.metal ?? null,
       gem: c.gem ?? null,
       modelUrl: modelProxyUrl(p.slug, c.modelUrl),
+      code: typeof c.code === "string" && c.code.trim() ? c.code.trim() : null,
     })),
   });
   // `look` is optional (older plugin versions don't send it): parse it, never reject the product for it

@@ -87,6 +87,8 @@ export type ShopColor = {
   metal: MetalFinish | null;
   gem: GemColor | null;
   modelUrl: string | null;
+  /** Own code of this colour, generated from a product code ("VS-LB-001-GD"). Absent for named products. */
+  code?: string | null;
 };
 
 export type ShopProduct = {

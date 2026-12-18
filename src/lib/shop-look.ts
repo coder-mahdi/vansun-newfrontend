@@ -87,6 +87,11 @@ export function colorFor(product: ShopProduct, metal: MetalFinish, gem: GemColor
   return hits.sort((a, b) => score(b) - score(a))[0] ?? null;
 }
 
+/** Name of the piece in the selected colour: its own code ("VS-LB-001-GD") when it has one. */
+export function pieceName(product: ShopProduct, metal: MetalFinish, gem: GemColor): string {
+  return colorFor(product, metal, gem)?.code || product.name;
+}
+
 /** The product's design in the selected colour (its own supplied model, when it has one). */
 export function lookFor(product: ShopProduct, metal: MetalFinish, gem: GemColor): ProductLook | null {
   if (!product.look) return null;
