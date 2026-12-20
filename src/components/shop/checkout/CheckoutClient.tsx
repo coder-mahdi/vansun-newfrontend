@@ -9,10 +9,11 @@ import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 import { cn } from "@/lib/helpers";
 import { RECAPTCHA_SITE_KEY } from "@/lib/recaptcha";
-import { cartTotals, formatCad } from "@/lib/shop-format";
+import { cartTotals, formatCad, shippingCost } from "@/lib/shop-format";
 import type { CartLine, ShopQuote } from "@/types/shop";
 import { cartActions, useCart } from "../cart/cart-store";
 import { CartLines } from "../cart/CartLines";
+import { useShopSettings } from "../ShopSettingsContext";
 import { StripePayment } from "./StripePayment";
 
 const schema = z
@@ -74,6 +75,7 @@ function wireLines(lines: CartLine[]) {
 /** Server-priced totals, refreshed when the bag, delivery method or province changes. */
 function useQuote(lines: CartLine[], delivery: "ship" | "pickup", province: string | undefined) {
   const [quote, setQuote] = useState<ShopQuote | null>(null);
+  const [failedSig, setFailedSig] = useState<string | null>(null);
   const sig = JSON.stringify([wireLines(lines), delivery, province]);
   useEffect(() => {
     if (lines.length === 0) return;
@@ -86,8 +88,15 @@ function useQuote(lines: CartLine[], delivery: "ship" | "pickup", province: stri
         signal: ctrl.signal,
       })
         .then((r) => (r.ok ? r.json() : null))
-        .then((q: ShopQuote | null) => q && Array.isArray(q.lines) && setQuote(q))
-        .catch(() => undefined);
+        .then((q: ShopQuote | null) => {
+          if (q && Array.isArray(q.lines)) {
+            setQuote(q);
+            setFailedSig(null);
+          } else setFailedSig(sig);
+        })
+        .catch((e: unknown) => {
+          if ((e as { name?: string })?.name !== "AbortError") setFailedSig(sig);
+        });
     }, 350);
     return () => {
       clearTimeout(t);
@@ -96,7 +105,7 @@ function useQuote(lines: CartLine[], delivery: "ship" | "pickup", province: stri
     // `sig` captures lines/delivery/province by value
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sig]);
-  return quote;
+  return { quote, failed: failedSig === sig };
 }
 
 const PROVINCES = ["BC", "AB", "SK", "MB", "ON", "QC", "NB", "NS", "PE", "NL", "YT", "NT", "NU"];
@@ -128,12 +137,14 @@ export function CheckoutClient() {
   const delivery = useWatch({ control, name: "delivery" });
   const payment = useWatch({ control, name: "payment" });
   const province = useWatch({ control, name: "province" });
-  const quote = useQuote(lines, delivery, province);
-  const local = cartTotals(subtotal, delivery === "pickup");
-  // server quote is the source of truth; local math only while it loads
+  const { quote, failed: quoteFailed } = useQuote(lines, delivery, province);
+  const settings = useShopSettings();
+  const local = cartTotals(subtotal, delivery === "pickup", settings);
+  // server quote is the source of truth (incl. tax from WooCommerce); local math only while it loads
   const t = quote ? { subtotal: quote.subtotal, shipping: quote.shipping, tax: quote.tax, total: quote.total } : local;
+  const shipPrice = delivery === "ship" ? t.shipping : shippingCost(subtotal, false, settings);
   const problems = (quote?.lines ?? []).filter((l) => l.error);
-  const pickupEnabled = quote?.pickupEnabled ?? true;
+  const pickupEnabled = quote?.pickupEnabled ?? settings.pickupEnabled;
   const payInStudio = delivery === "pickup" && (quote?.payInStudioEnabled ?? true);
   const closed = quote ? !quote.acceptingOrders : false;
 
@@ -364,7 +375,7 @@ export function CheckoutClient() {
                 <label className={cn("option-card", delivery === "ship" && "option-card--active")}>
                   <input type="radio" value="ship" {...register("delivery")} />
                   <strong>Ship to me</strong>
-                  <span>{delivery === "ship" && t.shipping === 0 ? "Free" : formatCad(delivery === "ship" ? t.shipping : local.shipping || 9)} · 2–5 business days across Canada</span>
+                  <span>{shipPrice === 0 ? "Free" : formatCad(shipPrice)} · 2–5 business days · Canada only</span>
                 </label>
                 {pickupEnabled && (
                   <label className={cn("option-card", delivery === "pickup" && "option-card--active")}>
@@ -375,6 +386,7 @@ export function CheckoutClient() {
                 )}
               </div>
               <div className={cn("checkout__collapse", delivery === "ship" && "checkout__collapse--open")}>
+                <p className="checkout__ship-note">We ship within Canada only.</p>
                 <div className="field-grid">
                   <label className="field field--full">
                     <span>Address</span>
@@ -495,10 +507,10 @@ export function CheckoutClient() {
           </div>
           <div>
             <dt>Tax</dt>
-            <dd>{formatCad(t.tax)}</dd>
+            <dd>{t.tax !== null ? formatCad(t.tax) : quoteFailed ? "At payment" : "Calculating…"}</dd>
           </div>
           <div className="order-summary__total">
-            <dt>Total</dt>
+            <dt>{t.tax === null ? "Total before tax" : "Total"}</dt>
             <dd key={t.total} className="order-summary__flash">
               {formatCad(t.total)}
             </dd>

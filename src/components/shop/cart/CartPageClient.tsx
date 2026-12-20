@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { cartTotals, formatCad } from "@/lib/shop-format";
+import { useShopSettings } from "../ShopSettingsContext";
 import { FreeShippingMeter } from "./CartDrawer";
 import { useCart } from "./cart-store";
 import { CartLines } from "./CartLines";
 
 export function CartPageClient() {
   const { lines, subtotal, count } = useCart();
-  const t = cartTotals(subtotal, false);
+  const t = cartTotals(subtotal, false, useShopSettings());
 
   if (lines.length === 0) {
     return (
@@ -44,14 +45,15 @@ export function CartPageClient() {
             <dd>{t.shipping === 0 ? "Free" : formatCad(t.shipping)}</dd>
           </div>
           <div>
-            <dt>Estimated tax</dt>
-            <dd>{formatCad(t.tax)}</dd>
+            <dt>Tax</dt>
+            <dd>At checkout</dd>
           </div>
           <div className="order-summary__total">
-            <dt>Total</dt>
+            <dt>Total before tax</dt>
             <dd>{formatCad(t.total)}</dd>
           </div>
         </dl>
+        <p className="order-summary__note">Shipping within Canada only · free pickup at our studio.</p>
         <Link href="/shop/checkout" className="shop-btn shop-btn--primary shop-btn--block">
           Secure checkout
         </Link>

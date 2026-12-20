@@ -13,6 +13,7 @@ import { JewelryViewer3D } from "./JewelryViewer3D";
 import { SuppliedModelViewer } from "./SuppliedModelViewer";
 import { preloadSuppliedModel } from "./three/supplied-model";
 import { metalSwatch } from "./ProductCard";
+import { useShopSettings } from "./ShopSettingsContext";
 
 const GEM_SWATCH: Record<GemColor, string> = {
   clear: "radial-gradient(circle at 30% 30%,#fff,#dfe8f2 45%,#9fb2c6)",
@@ -84,6 +85,7 @@ function ColorFromLink({ onColor }: { onColor: (metal: string | null, gem: strin
 export function ProductDetail({ product }: { product: ShopProduct }) {
   // start on the cheapest in-stock combination so the first view is always buyable
   const start = defaultSelection(product);
+  const settings = useShopSettings();
   const [metal, setMetal] = useState<MetalFinish>(start.metal);
   const [gem, setGem] = useState<GemColor>(start.gem);
   const [gauge, setGauge] = useState(start.gauge);
@@ -394,8 +396,14 @@ export function ProductDetail({ product }: { product: ShopProduct }) {
 
         <ul className="pdp__perks">
           <li>✦ Implant-grade, nickel-free</li>
-          <li>✦ Free pickup at our Granville St studio</li>
-          <li>✦ Free shipping over $120</li>
+          {settings.pickupEnabled && <li>✦ Free pickup at our Granville St studio</li>}
+          <li>
+            ✦{" "}
+            {settings.freeShippingThreshold > 0
+              ? `Free shipping on orders ${formatCad(settings.freeShippingThreshold)}+ · `
+              : ""}
+            Ships within Canada only
+          </li>
         </ul>
 
         <div className="pdp__details">

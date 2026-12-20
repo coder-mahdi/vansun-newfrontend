@@ -1,9 +1,22 @@
 import type { GemColor, MetalFinish, ShopProduct, ShopVariant } from "@/types/shop";
 
-export const SHOP_FREE_SHIPPING_CAD = 120;
-export const SHOP_SHIPPING_CAD = 9;
-/** BC: GST 5% + PST 7%. Adjust when real tax calc moves to the backend. */
-export const SHOP_TAX_RATE = 0.12;
+/** Shipping & tax settings; the live values come from the backend (lib/shop-settings.ts). */
+export type ShopSettings = {
+  shippingFlat: number;
+  /** Orders from this subtotal ship free (0 = never). */
+  freeShippingThreshold: number;
+  pickupEnabled: boolean;
+  taxEnabled: boolean;
+  pricesIncludeTax: boolean;
+};
+
+export const DEFAULT_SHOP_SETTINGS: ShopSettings = {
+  shippingFlat: 8,
+  freeShippingThreshold: 100,
+  pickupEnabled: true,
+  taxEnabled: true,
+  pricesIncludeTax: false,
+};
 
 export function formatCad(value: number): string {
   return new Intl.NumberFormat("en-CA", {
@@ -73,9 +86,16 @@ export function shopCategoryHref(slug: string): string {
   return `/shop/category/${slug}`;
 }
 
-export function cartTotals(subtotal: number, pickup: boolean) {
-  const shipping =
-    pickup || subtotal === 0 || subtotal >= SHOP_FREE_SHIPPING_CAD ? 0 : SHOP_SHIPPING_CAD;
-  const tax = Math.round(subtotal * SHOP_TAX_RATE * 100) / 100;
-  return { subtotal, shipping, tax, total: subtotal + shipping + tax };
+export function shippingCost(subtotal: number, pickup: boolean, s: ShopSettings) {
+  const free = s.freeShippingThreshold > 0 && subtotal >= s.freeShippingThreshold;
+  return pickup || subtotal <= 0 || free ? 0 : s.shippingFlat;
+}
+
+/**
+ * Totals before the backend has quoted the cart. Tax depends on the province and on
+ * WooCommerce's tax table, so it stays unknown (null) until the quote arrives.
+ */
+export function cartTotals(subtotal: number, pickup: boolean, s: ShopSettings) {
+  const shipping = shippingCost(subtotal, pickup, s);
+  return { subtotal, shipping, tax: null as number | null, total: subtotal + shipping };
 }

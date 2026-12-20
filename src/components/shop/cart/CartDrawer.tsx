@@ -5,13 +5,16 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { cn } from "@/lib/helpers";
-import { formatCad, SHOP_FREE_SHIPPING_CAD } from "@/lib/shop-format";
+import { formatCad } from "@/lib/shop-format";
+import { useShopSettings } from "../ShopSettingsContext";
 import { cartActions, useCart } from "./cart-store";
 import { CartLines } from "./CartLines";
 
 export function FreeShippingMeter({ subtotal }: { subtotal: number }) {
-  const pct = Math.min(100, (subtotal / SHOP_FREE_SHIPPING_CAD) * 100);
-  const left = SHOP_FREE_SHIPPING_CAD - subtotal;
+  const { freeShippingThreshold: free } = useShopSettings();
+  if (free <= 0) return null;
+  const pct = Math.min(100, (subtotal / free) * 100);
+  const left = free - subtotal;
   return (
     <div className="ship-meter">
       <p className="ship-meter__text">
@@ -113,7 +116,7 @@ function CartDrawerPanel() {
                 <span>Subtotal</span>
                 <strong>{formatCad(subtotal)}</strong>
               </div>
-              <p className="cart-drawer__note">Taxes and shipping calculated at checkout.</p>
+              <p className="cart-drawer__note">Taxes calculated at checkout. We ship within Canada only.</p>
               <Link href="/shop/checkout" className="shop-btn shop-btn--primary shop-btn--block">
                 Checkout
               </Link>

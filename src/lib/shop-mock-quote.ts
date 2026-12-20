@@ -1,5 +1,5 @@
 import { MOCK_SHOP_PRODUCTS } from "@/data/shop-catalog";
-import { cartTotals, variantPrice } from "@/lib/shop-format";
+import { cartTotals, DEFAULT_SHOP_SETTINGS, variantPrice } from "@/lib/shop-format";
 import type { CartLine, ShopQuote } from "@/types/shop";
 
 /** Local stand-in for the backend quote (mock mode only). */
@@ -18,15 +18,17 @@ export function mockQuote(lines: Partial<CartLine>[], delivery: "ship" | "pickup
     };
   });
   const subtotal = out.filter((l) => !l.error).reduce((n, l) => n + l.lineTotal, 0);
-  const t = cartTotals(subtotal, delivery === "pickup");
+  const t = cartTotals(subtotal, delivery === "pickup", DEFAULT_SHOP_SETTINGS);
+  // mock mode only: BC GST + PST, so the checkout shows a tax line while developing
+  const tax = Math.round(subtotal * 0.12 * 100) / 100;
   return {
     ok: out.length > 0 && out.every((l) => !l.error),
     currency: "CAD",
     lines: out,
     subtotal,
     shipping: t.shipping,
-    tax: t.tax,
-    total: t.total,
+    tax,
+    total: t.total + tax,
     pickupEnabled: true,
     payInStudioEnabled: true,
     acceptingOrders: true,
