@@ -1,6 +1,8 @@
 // Online jewelry shop — tokens, shell, buttons, chips, reveal & page transitions
 
-.shop {
+// tokens: on the shop page, and on pieces rendered outside it (the cart drawer lives in <body>)
+.shop,
+.shop-tokens {
   --shop-ink: #1c1406;
   --shop-brown: #{$color-primary-hex};
   --shop-cream: #faf7ee;
@@ -13,15 +15,18 @@
   --shop-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --shop-serif: var(--vs-font-serif), "Playfair Display", Georgia, serif;
 
-  background: var(--shop-cream);
   color: var(--shop-ink);
-  min-height: 70vh;
   letter-spacing: 0.2px;
 
   // zero-specificity so component classes (.shop-btn etc.) can set link colors
   :where(a) {
     color: inherit;
   }
+}
+
+.shop {
+  background: var(--shop-cream);
+  min-height: 70vh;
 }
 
 .shop-container {
@@ -36,7 +41,8 @@
 
 // page-enter transition (template.tsx remounts per navigation)
 .shop-page-enter {
-  animation: shop-page-in 0.7s var(--shop-ease) both;
+  // "backwards": a transform/filter kept after the animation would trap position: fixed children
+  animation: shop-page-in 0.7s var(--shop-ease) backwards;
 }
 
 @keyframes shop-page-in {

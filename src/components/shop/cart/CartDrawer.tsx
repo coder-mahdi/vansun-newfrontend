@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 import { cn } from "@/lib/helpers";
 import { formatCad, SHOP_FREE_SHIPPING_CAD } from "@/lib/shop-format";
 import { cartActions, useCart } from "./cart-store";
@@ -29,13 +30,31 @@ export function FreeShippingMeter({ subtotal }: { subtotal: number }) {
   );
 }
 
+const noop = () => () => {};
+
 export function CartDrawer() {
-  const { lines, drawerOpen, subtotal, count } = useCart();
+  // rendered into <body>: inside the page it would sit under the site header's stacking order
+  const isClient = useSyncExternalStore(noop, () => true, () => false);
+  return isClient ? createPortal(<CartDrawerPanel />, document.body) : null;
+}
+
+function CartDrawerPanel() {
+  const { lines, drawerOpen, subtotal, count, added } = useCart();
   const pathname = usePathname();
+  const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     cartActions.closeDrawer();
   }, [pathname]);
+
+  // open on the piece just added: scroll it into view inside the list
+  useEffect(() => {
+    if (!drawerOpen || !added) return;
+    const box = scrollRef.current;
+    const row = box?.querySelector<HTMLElement>(`[data-key="${CSS.escape(added)}"]`);
+    if (!box || !row) return;
+    box.scrollTo({ top: row.offsetTop - box.offsetTop - 8, behavior: "smooth" });
+  }, [drawerOpen, added]);
 
   useEffect(() => {
     if (!drawerOpen) return;
@@ -49,7 +68,7 @@ export function CartDrawer() {
   }, [drawerOpen]);
 
   return (
-    <div className={cn("cart-drawer", drawerOpen && "cart-drawer--open")} aria-hidden={!drawerOpen}>
+    <div className={cn("cart-drawer shop-tokens", drawerOpen && "cart-drawer--open")} aria-hidden={!drawerOpen}>
       <button
         type="button"
         className="cart-drawer__scrim"
@@ -84,8 +103,10 @@ export function CartDrawer() {
         ) : (
           <>
             <FreeShippingMeter subtotal={subtotal} />
-            <div className="cart-drawer__scroll">
-              {drawerOpen && <CartLines lines={lines} compact onNavigate={cartActions.closeDrawer} />}
+            <div className="cart-drawer__scroll" ref={scrollRef}>
+              {drawerOpen && (
+                <CartLines lines={lines} compact highlight={added} onNavigate={cartActions.closeDrawer} />
+              )}
             </div>
             <footer className="cart-drawer__foot">
               <div className="cart-drawer__total">

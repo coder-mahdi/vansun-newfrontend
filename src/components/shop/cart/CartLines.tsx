@@ -33,8 +33,11 @@ export function CartLines({
   compact,
   onNavigate,
   readOnly,
+  highlight,
 }: {
   lines: CartLine[];
+  /** Key of a line to mark as just added. */
+  highlight?: string | null;
   compact?: boolean;
   onNavigate?: () => void;
   readOnly?: boolean;
@@ -42,7 +45,12 @@ export function CartLines({
   return (
     <ul className={cn("cart-lines", compact && "cart-lines--compact")}>
       {lines.map((l, i) => (
-        <li key={l.key} className="cart-line" style={{ animationDelay: `${i * 60}ms` }}>
+        <li
+          key={l.key}
+          data-key={l.key}
+          className={cn("cart-line", l.key === highlight && "cart-line--added")}
+          style={{ animationDelay: `${i * 60}ms` }}
+        >
           <Link href={shopProductHref(l.slug)} className="cart-line__thumb" onClick={onNavigate}>
             <JewelrySpinImage
               kind={l.model}

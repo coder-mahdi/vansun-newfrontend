@@ -112,7 +112,9 @@
 // ---- page enter transition (app/template.tsx) --------------------------------
 
 .vs-page-enter {
-  animation: vs-page-in 0.6s var(--vs-ease) both;
+  // "backwards", not "both": a transform left on the page after the animation would make it the
+  // containing block of every position: fixed element inside (cart drawer, sticky bars)
+  animation: vs-page-in 0.6s var(--vs-ease) backwards;
 }
 
 @keyframes vs-page-in {

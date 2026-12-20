@@ -9,9 +9,10 @@ import type { CartLine } from "@/types/shop";
 
 const STORAGE_KEY = "vansun-shop-cart-v1";
 
-type State = { lines: CartLine[]; drawerOpen: boolean; pulse: number };
+/** `added`: key of the line added last, so the drawer can open on it. */
+type State = { lines: CartLine[]; drawerOpen: boolean; pulse: number; added: string | null };
 
-const EMPTY: State = { lines: [], drawerOpen: false, pulse: 0 };
+const EMPTY: State = { lines: [], drawerOpen: false, pulse: 0, added: null };
 let state: State = EMPTY;
 let loaded = false;
 const listeners = new Set<() => void>();
@@ -87,7 +88,7 @@ export const cartActions = {
           l.key === key ? { ...line, key, quantity: Math.min(10, l.quantity + line.quantity) } : l
         )
       : [...state.lines, { ...line, key }];
-    set({ lines, drawerOpen: openDrawer ? true : state.drawerOpen, pulse: state.pulse + 1 });
+    set({ lines, drawerOpen: openDrawer ? true : state.drawerOpen, pulse: state.pulse + 1, added: key });
   },
   setQuantity(key: string, quantity: number) {
     const lines =
@@ -102,10 +103,11 @@ export const cartActions = {
   clear() {
     set({ lines: [] });
   },
+  /** Keeps `added`: the product page opens the drawer a moment after adding. */
   openDrawer() {
     set({ drawerOpen: true });
   },
   closeDrawer() {
-    set({ drawerOpen: false });
+    if (state.drawerOpen || state.added) set({ drawerOpen: false, added: null });
   },
 };
