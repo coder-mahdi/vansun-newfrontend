@@ -198,7 +198,7 @@ export function CheckoutClient() {
           recaptchaToken,
         }),
       });
-      const data = await res.json().catch(() => ({}));
+      const data = (await res.json().catch(() => null)) ?? {};
 
       if (res.status === 422 && data.fields) {
         const map: Record<string, keyof FormValues> = { address: "address", postal: "postal", province: "province", city: "city" };

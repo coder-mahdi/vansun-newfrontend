@@ -66,7 +66,24 @@ export async function shopBackendFetch(
   } catch {
     data = null;
   }
-  return { status: res.status, data };
+  return { status: res.status, data: res.ok ? data : shopErrorBody(data) };
+}
+
+export const SHOP_BACKEND_DOWN = {
+  error: "backend_unavailable",
+  message: "We couldn't reach the shop just now. Please try again in a minute — nothing was charged.",
+} as const;
+
+/**
+ * Error bodies reach the shopper as they are, so only the plugin's own errors pass:
+ * `{ error, message }` in plain text. WordPress failures (e.g. "Error establishing a database
+ * connection", which arrives as HTML inside JSON) become a friendly message.
+ */
+function shopErrorBody(data: unknown): unknown {
+  const d = data as { error?: unknown; message?: unknown } | null;
+  const ours = !!d && typeof d === "object" && typeof d.error === "string";
+  const plain = d?.message === undefined || (typeof d.message === "string" && !/<[a-z/!]/i.test(d.message));
+  return ours && plain ? data : SHOP_BACKEND_DOWN;
 }
 
 /** Shopper IP from the incoming request (for backend rate limiting / fraud notes). */
